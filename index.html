@@ -254,12 +254,23 @@
           </button>
           <div class="min-w-0 flex items-center gap-3">
             <h2 id="header-tab-title" class="text-sm sm:text-[15px] font-semibold text-[#111827] truncate">1. Identitas & Pengaturan</h2>
-            <span id="autosave-status" class="hidden md:inline-flex items-center gap-1.5 text-[11px] text-[#6B7280] border-l border-[#E5E7EB] pl-3">
+            <span id="autosave-status" class="hidden xl:inline-flex items-center gap-1.5 text-[11px] text-[#6B7280] border-l border-[#E5E7EB] pl-3">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan otomatis
             </span>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
+            <select id="save-mode-select" onchange="setSaveMode(this.value)" title="Mode penyimpanan" class="bg-transparent pl-2.5 pr-1 py-1.5 text-xs font-medium text-[#111827] focus:outline-none cursor-pointer">
+              <option value="auto">Otomatis</option>
+              <option value="manual">Manual</option>
+            </select>
+            <button id="save-now-btn" onclick="manualSave()" title="Simpan sekarang (Ctrl+S)" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 border-l border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+              <i data-lucide="save" class="w-3.5 h-3.5 stroke-[1.75] text-[#6B7280]"></i>
+              <span>Simpan</span>
+              <span id="save-dirty-dot" class="hidden absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            </button>
+          </div>
           <button id="ai-status-btn" onclick="openAiModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             <span>Atur AI Key</span>
@@ -1540,7 +1551,7 @@
         const initialDraft = PRESETS.ipa8();
         appState.drafts.push(initialDraft);
         appState.activeDraftId = initialDraft.id;
-        persistState();
+        persistState(true);
       }
       if (!appState.drafts.find(d => d.id === appState.activeDraftId)) {
         appState.activeDraftId = appState.drafts[0].id;
@@ -1548,6 +1559,7 @@
 
       renderLogoSlots();
       updateAiStatusBadge();
+      updateSaveUI();
       renderDraftSelector();
       setActiveTab(appState.activeTab || 'identitas');
       updateCompleteness();
@@ -1561,27 +1573,86 @@
       return normalizeDraft(found);
     }
 
-    function persistState() {
+    const SAVE_MODE_KEY = 'sipendi_save_mode';
+    let saveDirty = false;
+
+    function getSaveMode() {
+      return safeGet(SAVE_MODE_KEY, 'auto') === 'manual' ? 'manual' : 'auto';
+    }
+
+    function updateSaveUI(failed) {
+      const mode = getSaveMode();
+      const statusEl = document.getElementById('autosave-status');
+      const dot = document.getElementById('save-dirty-dot');
+      const sel = document.getElementById('save-mode-select');
+      const btn = document.getElementById('save-now-btn');
+      if (sel && sel.value !== mode) sel.value = mode;
+      if (dot) dot.classList.toggle('hidden', !(mode === 'manual' && saveDirty));
+      if (btn) btn.title = mode === 'manual' ? 'Simpan sekarang (Ctrl+S)' : 'Simpan sekarang (mode otomatis aktif)';
+      if (!statusEl) return;
+      if (failed) {
+        statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode memori sementara';
+      } else if (mode === 'manual') {
+        statusEl.innerHTML = saveDirty
+          ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Belum disimpan'
+          : '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan';
+      } else {
+        statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan otomatis';
+      }
+    }
+
+    // force === true: simpan langsung walau mode manual (tombol Simpan, impor, inisialisasi)
+    function persistState(force) {
+      if (getSaveMode() === 'manual' && force !== true) {
+        saveDirty = true;
+        updateSaveUI();
+        updateCompleteness();
+        return false;
+      }
       const draft = getDraft();
       if (draft) draft.updatedAt = new Date().toISOString();
       const ok = safeSet(STORAGE_KEY, JSON.stringify(appState));
-      const statusEl = document.getElementById('autosave-status');
-      if (statusEl) {
-        statusEl.innerHTML = ok
-          ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan otomatis'
-          : '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode memori sementara';
-      }
+      if (ok) saveDirty = false;
+      updateSaveUI(!ok);
       updateCompleteness();
+      return ok;
     }
 
     function scheduleSave() {
+      clearTimeout(saveTimer);
+      if (getSaveMode() === 'manual') {
+        saveDirty = true;
+        updateSaveUI();
+        saveTimer = setTimeout(() => persistState(), 350);
+        return;
+      }
       const statusEl = document.getElementById('autosave-status');
       if (statusEl) {
         statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Menyimpan...';
       }
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(persistState, 350);
+      saveTimer = setTimeout(() => persistState(), 350);
     }
+
+    function manualSave() {
+      clearTimeout(saveTimer);
+      const ok = persistState(true);
+      showToast(ok ? 'Perubahan berhasil disimpan.' : 'Gagal menyimpan ke browser (penyimpanan penuh/dinonaktifkan). Gunakan Backup Semua.', ok ? 'success' : 'error');
+    }
+
+    function setSaveMode(mode) {
+      mode = mode === 'manual' ? 'manual' : 'auto';
+      safeSet(SAVE_MODE_KEY, mode);
+      if (mode === 'auto' && saveDirty) persistState(true); // langsung simpan perubahan tertunda
+      updateSaveUI();
+      showToast(mode === 'manual' ? 'Mode manual: tekan Simpan (atau Ctrl+S) untuk menyimpan.' : 'Mode otomatis: perubahan disimpan sendiri.', 'info');
+    }
+
+    window.addEventListener('beforeunload', function (e) {
+      if (getSaveMode() === 'manual' && saveDirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); manualSave(); }
+    });
 
     function updateField(path, value, reRender) {
       const draft = getDraft();
@@ -1985,7 +2056,7 @@
           });
           if (b.logo && !getCustomLogo()) safeSet(LOGO_STORAGE_KEY, b.logo);
           if (b.kopImage && !getKopImage()) safeSet(KOP_IMG_STORAGE_KEY, b.kopImage);
-          persistState();
+          persistState(true);
           renderLogoSlots();
           renderDraftSelector();
           renderActiveTab();
