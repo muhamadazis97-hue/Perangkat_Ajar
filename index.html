@@ -956,7 +956,7 @@
       const payload = {
         contents: [{ parts: [{ text: promptText }] }],
         systemInstruction: {
-          parts: [{ text: 'Anda adalah pakar Kurikulum Merdeka Indonesia dan Pembelajaran Mendalam (Deep Learning) jenjang SMP (Fase D). Selalu jawab HANYA dengan JSON valid sesuai struktur yang diminta, dalam Bahasa Indonesia yang baku, ringkas, dan kontekstual.' }]
+          parts: [{ text: 'Anda adalah pakar Kurikulum Merdeka Indonesia dan Pembelajaran Mendalam (Deep Learning) jenjang SMP (Fase D). Selalu jawab HANYA dengan JSON valid sesuai struktur yang diminta, dalam Bahasa Indonesia yang baku dan kontekstual. Ringkas untuk bidang administratif, tetapi untuk bidang Pengalaman Belajar (kegiatan awal, inti, penutup) tulis selengkap dan serinci mungkin sesuai aturan pada prompt.' }]
         },
         generationConfig: { responseMimeType: 'application/json' }
       };
@@ -2265,6 +2265,7 @@
         return;
       }
       const prompt = 'Buatkan perangkat pembelajaran lengkap Kurikulum Merdeka berbasis Pembelajaran Mendalam (Deep Learning) untuk SMP Kelas ' + d.identitas.kelas + ' (Fase D), Mapel: ' + d.identitas.mapel + ', Topik: "' + d.identitas.topik + '", Semester: ' + d.identitas.semester + ', Alokasi Waktu: ' + d.identitas.alokasiWaktu + '.\n' +
+        pengalamanBelajarRules(d, d.identitas.alokasiWaktu) +
         'Kembalikan JSON persis:\n' +
         '{\n' +
         '  "elemenCp": "string",\n' +
@@ -2276,7 +2277,7 @@
         '    "dimensiProfil": ["penalaran_kritis", "kreativitas", "kolaborasi"],\n' +
         '    "tujuanKontekstual": "string", "lintasDisiplin": "string",\n' +
         '    "praktikPedagogis": "string", "kemitraan": "string", "lingkungan": "string", "teknologiDigital": "string",\n' +
-        '    "kegiatanAwal": "string", "intiMemahami": "string", "intiMengaplikasi": "string", "intiMerefleksi": "string", "kegiatanPenutup": "string",\n' +
+        '    "menitAwal": "NN Menit", "kegiatanAwal": "string (langkah a., b., c., ... minimal 5, tiap langkah baris baru)", "menitMemahami": "NN Menit", "intiMemahami": "string (judul tahap + langkah berhuruf, minimal 4)", "menitMengaplikasi": "NN Menit", "intiMengaplikasi": "string (judul tahap + langkah berhuruf, minimal 4)", "menitMerefleksi": "NN Menit", "intiMerefleksi": "string (judul tahap + langkah berhuruf, minimal 4)", "menitPenutup": "NN Menit", "kegiatanPenutup": "string (langkah berhuruf, minimal 4)",\n' +
         '    "refleksiGuru": "string", "refleksiMurid": "string"\n' +
         '  },\n' +
         '  "asesmen": { "awal": "string", "formatif": "string", "sumatif": "string" },\n' +
@@ -2329,7 +2330,7 @@
             }
           });
         } else if (section === 'modulajar') {
-          const res = await callGeminiJSON('Buatkan Modul Ajar Deep Learning untuk ' + ctx + '. Kembalikan JSON: { "kesiapanMurid": "string", "karakteristikMateri": "string", "dimensiProfil": ["penalaran_kritis", "kolaborasi", "kreativitas"], "tujuanKontekstual": "string", "lintasDisiplin": "string", "praktikPedagogis": "string", "kemitraan": "string", "lingkungan": "string", "teknologiDigital": "string", "kegiatanAwal": "string", "intiMemahami": "string", "intiMengaplikasi": "string", "intiMerefleksi": "string", "kegiatanPenutup": "string", "refleksiGuru": "string", "refleksiMurid": "string" }', 'AI Gemini sedang menyusun Modul Ajar Deep Learning...');
+          const res = await callGeminiJSON('Buatkan Modul Ajar Deep Learning untuk ' + ctx + '.' + pengalamanBelajarRules(d, d.identitas.alokasiWaktu) + 'Kembalikan JSON: { "kesiapanMurid": "string", "karakteristikMateri": "string", "dimensiProfil": ["penalaran_kritis", "kolaborasi", "kreativitas"], "tujuanKontekstual": "string", "lintasDisiplin": "string", "praktikPedagogis": "string", "kemitraan": "string", "lingkungan": "string", "teknologiDigital": "string", "menitAwal": "NN Menit", "kegiatanAwal": "string (langkah a., b., c., ... minimal 5, tiap langkah baris baru)", "menitMemahami": "NN Menit", "intiMemahami": "string (judul tahap + langkah berhuruf, minimal 4)", "menitMengaplikasi": "NN Menit", "intiMengaplikasi": "string (judul tahap + langkah berhuruf, minimal 4)", "menitMerefleksi": "NN Menit", "intiMerefleksi": "string (judul tahap + langkah berhuruf, minimal 4)", "menitPenutup": "NN Menit", "kegiatanPenutup": "string (langkah berhuruf, minimal 4)", "refleksiGuru": "string", "refleksiMurid": "string" }', 'AI Gemini sedang menyusun Modul Ajar Deep Learning...');
           stageAi('Modul Ajar', function(d) {
             d.modulAjar = { ...d.modulAjar, ...res };
           });
@@ -3346,7 +3347,7 @@
                 <label class="text-xs font-medium text-[#111827]">Kegiatan Pendahuluan</label>
                 <input type="text" value="${escapeHtml(m.menitAwal)}" oninput="updateField('modulAjar.menitAwal', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
               </div>
-              <textarea rows="3" oninput="updateField('modulAjar.kegiatanAwal', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanAwal)}</textarea>
+              <textarea rows="6" oninput="updateField('modulAjar.kegiatanAwal', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanAwal)}</textarea>
             </div>
 
             <div class="p-4 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] space-y-5">
@@ -3356,7 +3357,7 @@
                   <input type="text" value="${escapeHtml(m.menitMemahami)}" oninput="updateField('modulAjar.menitMemahami', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
                 </div>
                 ${renderPrinsipChips('intiMemahamiPrinsip', m.intiMemahamiPrinsip)}
-                <textarea rows="3" oninput="updateField('modulAjar.intiMemahami', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMemahami)}</textarea>
+                <textarea rows="8" oninput="updateField('modulAjar.intiMemahami', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMemahami)}</textarea>
               </div>
 
               <div class="space-y-2">
@@ -3365,7 +3366,7 @@
                   <input type="text" value="${escapeHtml(m.menitMengaplikasi)}" oninput="updateField('modulAjar.menitMengaplikasi', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
                 </div>
                 ${renderPrinsipChips('intiMengaplikasiPrinsip', m.intiMengaplikasiPrinsip)}
-                <textarea rows="3" oninput="updateField('modulAjar.intiMengaplikasi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMengaplikasi)}</textarea>
+                <textarea rows="8" oninput="updateField('modulAjar.intiMengaplikasi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMengaplikasi)}</textarea>
               </div>
 
               <div class="space-y-2">
@@ -3374,7 +3375,7 @@
                   <input type="text" value="${escapeHtml(m.menitMerefleksi)}" oninput="updateField('modulAjar.menitMerefleksi', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
                 </div>
                 ${renderPrinsipChips('intiMerefleksiPrinsip', m.intiMerefleksiPrinsip)}
-                <textarea rows="3" oninput="updateField('modulAjar.intiMerefleksi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMerefleksi)}</textarea>
+                <textarea rows="8" oninput="updateField('modulAjar.intiMerefleksi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMerefleksi)}</textarea>
               </div>
             </div>
 
@@ -3383,7 +3384,7 @@
                 <label class="text-xs font-medium text-[#111827]">Kegiatan Penutup</label>
                 <input type="text" value="${escapeHtml(m.menitPenutup)}" oninput="updateField('modulAjar.menitPenutup', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
               </div>
-              <textarea rows="2" oninput="updateField('modulAjar.kegiatanPenutup', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanPenutup)}</textarea>
+              <textarea rows="6" oninput="updateField('modulAjar.kegiatanPenutup', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanPenutup)}</textarea>
             </div>
           </div>
           `}
@@ -3502,6 +3503,18 @@
       renderActiveTab();
     }
 
+    function applyAlokasiToAllPertemuan() {
+      const m = getDraft().modulAjar;
+      const val = String(m.alokasiPerPertemuan || '').trim();
+      if (!val) { showToast('Isi dulu Alokasi tiap pertemuan, contoh: 2 JP (2 x 40 menit).', 'error'); return; }
+      if (!parseAlokasi(val).jp) { showToast('Tulis "JP" pada alokasi, contoh: 2 JP (2 x 40 menit).', 'error'); return; }
+      if (!m.pertemuanList.length) { showToast('Belum ada pertemuan.', 'error'); return; }
+      m.pertemuanList.forEach(function(pt) { pt.alokasi = val; });
+      persistState();
+      renderActiveTab();
+      showToast('Alokasi "' + val + '" diterapkan ke ' + m.pertemuanList.length + ' pertemuan.', 'success');
+    }
+
     function duplicatePertemuan(idx) {
       const m = getDraft().modulAjar;
       const src = m.pertemuanList[idx];
@@ -3609,7 +3622,8 @@
             '<div><label class="' + LABEL_CLS + '">Jumlah pertemuan</label>' +
               '<input type="number" min="1" max="12" value="' + m.jumlahPertemuan + '" oninput="updateField(\'modulAjar.jumlahPertemuan\', Math.min(12, Math.max(1, parseInt(this.value, 10) || 1)))" class="' + INPUT_CLS + '" /></div>' +
             '<div><label class="' + LABEL_CLS + '">Alokasi tiap pertemuan</label>' +
-              '<input type="text" value="' + escapeHtml(m.alokasiPerPertemuan) + '" oninput="updateField(\'modulAjar.alokasiPerPertemuan\', this.value)" placeholder="Contoh: 2 JP (2 x 40 menit)" class="' + INPUT_CLS + '" /></div>' +
+              '<input type="text" value="' + escapeHtml(m.alokasiPerPertemuan) + '" oninput="updateField(\'modulAjar.alokasiPerPertemuan\', this.value)" placeholder="Contoh: 2 JP (2 x 40 menit)" class="' + INPUT_CLS + '" />' +
+              '<button type="button" onclick="applyAlokasiToAllPertemuan()" class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[11px] font-medium text-[#111827] transition"><i data-lucide="copy-check" class="w-3.5 h-3.5"></i> Terapkan ke semua pertemuan</button></div>' +
             '<button type="button" onclick="aiGenerateBab()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">' +
               '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Susun semua pertemuan (AI)</button>' +
           '</div>' +
@@ -3642,27 +3656,27 @@
 
             '<div>' +
               '<div class="flex items-center justify-between gap-2 mb-1.5"><label class="text-xs font-medium text-[#111827]">Kegiatan Pendahuluan</label>' + menit('menitAwal') + '</div>' +
-              area('kegiatanAwal', 3) +
+              area('kegiatanAwal', 6) +
             '</div>' +
 
             '<div class="p-4 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] space-y-5">' +
               '<div class="space-y-2">' +
                 '<div class="flex items-center justify-between gap-2"><label class="text-xs font-semibold text-[#111827]">Fase 1 — Memahami</label>' + menit('menitMemahami', 'bg-white') + '</div>' +
-                chips('intiMemahamiPrinsip', pt.intiMemahamiPrinsip) + area('intiMemahami', 3) +
+                chips('intiMemahamiPrinsip', pt.intiMemahamiPrinsip) + area('intiMemahami', 8) +
               '</div>' +
               '<div class="space-y-2">' +
                 '<div class="flex items-center justify-between gap-2"><label class="text-xs font-semibold text-[#111827]">Fase 2 — Mengaplikasi</label>' + menit('menitMengaplikasi', 'bg-white') + '</div>' +
-                chips('intiMengaplikasiPrinsip', pt.intiMengaplikasiPrinsip) + area('intiMengaplikasi', 3) +
+                chips('intiMengaplikasiPrinsip', pt.intiMengaplikasiPrinsip) + area('intiMengaplikasi', 8) +
               '</div>' +
               '<div class="space-y-2">' +
                 '<div class="flex items-center justify-between gap-2"><label class="text-xs font-semibold text-[#111827]">Fase 3 — Merefleksi</label>' + menit('menitMerefleksi', 'bg-white') + '</div>' +
-                chips('intiMerefleksiPrinsip', pt.intiMerefleksiPrinsip) + area('intiMerefleksi', 3) +
+                chips('intiMerefleksiPrinsip', pt.intiMerefleksiPrinsip) + area('intiMerefleksi', 8) +
               '</div>' +
             '</div>' +
 
             '<div>' +
               '<div class="flex items-center justify-between gap-2 mb-1.5"><label class="text-xs font-medium text-[#111827]">Kegiatan Penutup</label>' + menit('menitPenutup') + '</div>' +
-              area('kegiatanPenutup', 2) +
+              area('kegiatanPenutup', 6) +
             '</div>' +
             renderPertemuanPenilaian(pt, idx) +
           '</div>' +
@@ -3694,13 +3708,29 @@
       });
     }
 
+    function pengalamanBelajarRules(d, alokasi) {
+      const m = (d && d.modulAjar) || {};
+      const model = String(m.praktikPedagogis || '').trim();
+      const sintaks = model
+        ? 'model/pendekatan yang dipilih guru: "' + model + '"'
+        : 'Discovery Learning (Stimulation, Problem Statement, Data Collection, Data Processing, Verification, Generalization)';
+      return '\nATURAN PENGALAMAN BELAJAR (WAJIB, JANGAN DIRINGKAS):\n' +
+        '(1) Tulis selengkap dan serinci modul ajar guru yang matang, bukan kerangka. Setiap langkah adalah satu kalimat utuh yang diawali pelaku (Guru ... / Peserta didik ...), diberi huruf a., b., c., dst. dan ditulis pada baris sendiri (dipisah karakter baris baru). Huruf berlanjut dalam satu bagian. Minimal 5 langkah untuk Pendahuluan, 4-6 langkah untuk tiap fase Inti (Memahami, Mengaplikasi, Merefleksi), dan 4-5 langkah untuk Penutup.\n' +
+        '(2) Susun kegiatan inti mengikuti sintaks ' + sintaks + '. Tulis nama tahap sebagai baris judul di dalam teks, contoh "Tahap 2: Problem Statement (Identifikasi Masalah)". Pembagian: Pendahuluan memuat tahap rangsangan/orientasi; fase Memahami memuat identifikasi masalah; fase Mengaplikasi memuat pengumpulan dan pengolahan data atau penerapan; fase Merefleksi memuat pembuktian, presentasi, dan generalisasi.\n' +
+        '(3) Buat konkret: sebut lokasi kegiatan (kelas/lapangan/laboratorium), alat dan bahan, pembagian peran atau kelompok, serta data atau angka contoh. Tulis pertanyaan pemantik, paradoks, atau instruksi guru dalam tanda kutip. Jangan menulis kalimat umum seperti "peserta didik berdiskusi" tanpa menyebut apa yang didiskusikan dan hasil apa yang dibuat.\n' +
+        '(4) Pendahuluan wajib memuat: salam dan doa, pemeriksaan kehadiran dan kesiapan belajar, apersepsi dengan pertanyaan pemantik kontekstual (dalam kutipan), tantangan atau paradoks yang memicu rasa ingin tahu, dan penyampaian tujuan pembelajaran.\n' +
+        '(5) Penutup wajib memuat: presentasi hasil oleh beberapa kelompok, penyimpulan dan generalisasi konsep bersama guru, waktu hening untuk refleksi tertulis dengan dua pertanyaan dalam kutipan (satu tentang pemahaman baru, satu tentang proses belajar hari ini), merapikan alat dan apresiasi bersama, serta informasi kegiatan pertemuan berikutnya.\n' +
+        '(6) Di akhir langkah yang menonjolkan prinsip Pembelajaran Mendalam, tulis penanda (Mindful), (Meaningful), atau (Joyful). Ketiganya harus muncul minimal sekali pada kegiatan inti.\n' +
+        '(7) Jumlah menit kelima bagian (Pendahuluan, Memahami, Mengaplikasi, Merefleksi, Penutup) harus tepat sama dengan alokasi ' + (alokasi || '2 JP (2 x 40 menit)') + ' (1 JP = 40 menit bila tidak disebut lain). Tulis menit seperti "15 Menit". Kegiatan harus realistis untuk waktu tersebut.\n';
+    }
+
     function pertemuanJsonSchema() {
       return '{ "judul": "string (sub-topik pertemuan)", "tujuan": "string", "alokasi": "string", "tpKode": ["TP.1"], ' +
-        '"menitAwal": "10 Menit", "kegiatanAwal": "string", ' +
-        '"menitMemahami": "20 Menit", "intiMemahami": "string", "prinsipMemahami": ["Berkesadaran (Mindful)"], ' +
-        '"menitMengaplikasi": "25 Menit", "intiMengaplikasi": "string", "prinsipMengaplikasi": ["Bermakna (Meaningful)"], ' +
-        '"menitMerefleksi": "15 Menit", "intiMerefleksi": "string", "prinsipMerefleksi": ["Menggembirakan (Joyful)"], ' +
-        '"menitPenutup": "10 Menit", "kegiatanPenutup": "string", "asesmenPertemuan": "string" }';
+        '"menitAwal": "NN Menit", "kegiatanAwal": "string (langkah a., b., c., ... minimal 5, tiap langkah baris baru)", ' +
+        '"menitMemahami": "NN Menit", "intiMemahami": "string (judul tahap + langkah berhuruf, minimal 4)", "prinsipMemahami": ["Berkesadaran (Mindful)"], ' +
+        '"menitMengaplikasi": "NN Menit", "intiMengaplikasi": "string (judul tahap + langkah berhuruf, minimal 4)", "prinsipMengaplikasi": ["Bermakna (Meaningful)"], ' +
+        '"menitMerefleksi": "NN Menit", "intiMerefleksi": "string (judul tahap + langkah berhuruf, minimal 4)", "prinsipMerefleksi": ["Menggembirakan (Joyful)"], ' +
+        '"menitPenutup": "NN Menit", "kegiatanPenutup": "string (langkah berhuruf, minimal 4)", "asesmenPertemuan": "string" }';
     }
 
     function babContextText(d) {
@@ -3722,19 +3752,31 @@
         const dd = getDraft();
         const mm = dd.modulAjar;
         const n = mm.jumlahPertemuan;
-        const prompt = 'Rancang Pengalaman Belajar Pembelajaran Mendalam (Deep Learning) untuk SATU BAB yang terdiri dari ' + n + ' pertemuan. Konteks: ' + babContextText(dd) +
-          '. Alokasi tiap pertemuan: ' + (mm.alokasiPerPertemuan || '2 JP (2 x 40 menit)') + '.\n' +
-          'Aturan: (1) Pertemuan harus berurutan dan berkelanjutan: awal membangun pemahaman konsep, tengah menerapkan/menyelidiki, akhir menghasilkan produk/proyek, presentasi, dan refleksi bab. ' +
-          '(2) Setiap pertemuan utuh dengan alur Pendahuluan, Memahami, Mengaplikasi, Merefleksi, Penutup; jangan mengulang kegiatan yang sama antar pertemuan. ' +
-          '(3) Total menit tiap pertemuan sesuai alokasi; tulis menit sebagai teks seperti "20 Menit". ' +
-          '(4) Tulis kegiatan secara ringkas, bernomor, dan kontekstual. (5) Isi "tpKode" dengan kode TP (persis seperti pada daftar Tujuan Pembelajaran bab) yang dicapai pada pertemuan itu; setiap TP harus tercakup minimal satu pertemuan. (6) Isi prinsip hanya dari: "Berkesadaran (Mindful)", "Bermakna (Meaningful)", "Menggembirakan (Joyful)".\n' +
-          'Kembalikan JSON persis: { "pertemuan": [ ' + pertemuanJsonSchema() + ' ] } dengan tepat ' + n + ' elemen pada array pertemuan.';
+        const alokasi = mm.alokasiPerPertemuan || '2 JP (2 x 40 menit)';
+        const BATCH = 3; // dibatasi agar isi tiap pertemuan tetap lengkap dan tidak terpotong
+        const hasil = [];
         try {
-          const res = await callGeminiJSON(prompt, 'AI Gemini sedang menyusun ' + n + ' pertemuan untuk satu bab...');
-          if (!res || !Array.isArray(res.pertemuan) || res.pertemuan.length === 0) throw new Error('EMPTY_RESPONSE');
-          stageAi('Pertemuan satu bab (' + Math.min(res.pertemuan.length, 12) + ' pertemuan)', function(w) {
+          for (let start = 1; start <= n; start += BATCH) {
+            const end = Math.min(n, start + BATCH - 1);
+            const k = end - start + 1;
+            const sebelumnya = hasil.length
+              ? '\nPertemuan yang sudah disusun (lanjutkan secara berkesinambungan, jangan mengulang): ' + hasil.map(function(x, i) { return 'Pertemuan ' + (i + 1) + ': ' + (x.judul || '-') + ' [' + String(x.tujuan || '').slice(0, 120) + ']'; }).join('; ') + '.'
+              : '';
+            const prompt = 'Rancang Pengalaman Belajar Pembelajaran Mendalam (Deep Learning) untuk SATU BAB yang terdiri dari ' + n + ' pertemuan. Pada permintaan ini tulis HANYA pertemuan ke-' + start + ' sampai ke-' + end + ' (' + k + ' pertemuan). Konteks: ' + babContextText(dd) +
+              '. Alokasi tiap pertemuan: ' + alokasi + '.' + sebelumnya + '\n' +
+              'Aturan alur bab: (1) Pertemuan harus berurutan dan berkelanjutan: awal membangun pemahaman konsep, tengah menerapkan/menyelidiki, akhir menghasilkan produk/proyek, presentasi, dan refleksi bab. ' +
+              '(2) Setiap pertemuan utuh dengan alur Pendahuluan, Memahami, Mengaplikasi, Merefleksi, Penutup; jangan mengulang kegiatan yang sama antar pertemuan. ' +
+              '(3) Isi "tpKode" dengan kode TP (persis seperti pada daftar Tujuan Pembelajaran bab) yang dicapai pada pertemuan itu; setiap TP harus tercakup minimal satu pertemuan. ' +
+              '(4) Isi prinsip hanya dari: "Berkesadaran (Mindful)", "Bermakna (Meaningful)", "Menggembirakan (Joyful)".\n' +
+              pengalamanBelajarRules(dd, alokasi) +
+              'Kembalikan JSON persis: { "pertemuan": [ ' + pertemuanJsonSchema() + ' ] } dengan tepat ' + k + ' elemen pada array pertemuan.';
+            const res = await callGeminiJSON(prompt, 'AI Gemini sedang menyusun pertemuan ' + start + (end > start ? '-' + end : '') + ' dari ' + n + '...');
+            if (!res || !Array.isArray(res.pertemuan) || res.pertemuan.length === 0) throw new Error('EMPTY_RESPONSE');
+            res.pertemuan.slice(0, k).forEach(function(item) { hasil.push(item); });
+          }
+          stageAi('Pertemuan satu bab (' + Math.min(hasil.length, 12) + ' pertemuan)', function(w) {
             const wm = w.modulAjar;
-            wm.pertemuanList = res.pertemuan.slice(0, 12).map(function(item) {
+            wm.pertemuanList = hasil.slice(0, 12).map(function(item) {
               const pt = createEmptyPertemuan();
               pt.alokasi = wm.alokasiPerPertemuan || pt.alokasi;
               applyAiPertemuan(pt, item, w.tpList);
@@ -3984,7 +4026,8 @@
         '. Alokasi pertemuan ini: ' + (pt.alokasi || m.alokasiPerPertemuan || '2 JP (2 x 40 menit)') + '.\n' +
         'Urutan pertemuan dalam bab: ' + lain + '.\n' +
         (pt.judul ? 'Sub-topik pertemuan ini: "' + pt.judul + '". ' : 'Tentukan sub-topik yang logis untuk pertemuan ini. ') +
-        'Isi "tpKode" dengan kode TP (sesuai daftar TP bab) yang dicapai pertemuan ini. Pastikan kegiatan berkesinambungan dengan pertemuan sebelum dan sesudahnya, tidak mengulang kegiatan yang sama, dan total menit sesuai alokasi. Tulis kegiatan ringkas dan bernomor. ' +
+        'Isi "tpKode" dengan kode TP (sesuai daftar TP bab) yang dicapai pertemuan ini. Pastikan kegiatan berkesinambungan dengan pertemuan sebelum dan sesudahnya dan tidak mengulang kegiatan yang sama. ' +
+        pengalamanBelajarRules(d, pt.alokasi || m.alokasiPerPertemuan) +
         'Isi prinsip hanya dari: "Berkesadaran (Mindful)", "Bermakna (Meaningful)", "Menggembirakan (Joyful)".\n' +
         'Kembalikan JSON persis: ' + pertemuanJsonSchema();
       try {
