@@ -335,11 +335,27 @@
         <div>
           <label class="block text-xs font-medium text-[#374151] mb-1.5">Model Gemini</label>
           <select id="ai-model-select" class="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] focus:outline-none focus:border-zinc-500">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Rekomendasi Cepat &amp; Gratis)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            <optgroup label="Gemini 4 (Terbaru)">
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Cepat &amp; Gratis - Rekomendasi)</option>
+              <option value="gemini-4-neon">gemini-4-neon (Berbayar)</option>
+              <option value="gemini-4-carbon">gemini-4-carbon (Terkuat, Berbayar)</option>
+              <option value="gemini-4-argon">gemini-4-argon (Usang, dialihkan ke Carbon)</option>
+            </optgroup>
+            <optgroup label="Gemini 3.x">
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-3.7-flash">gemini-3.7-flash</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+              <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            </optgroup>
+            <optgroup label="Gemini 2.x (Lama / Usang)">
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </optgroup>
           </select>
         </div>
 
@@ -786,14 +802,14 @@
     // 3. AI CONFIG & GEMINI API ENGINE (GITHUB PAGES READY)
     // =========================================================================
     function getAiConfig() {
-      const def = { apiKey: '', model: 'gemini-2.5-flash', proxyUrl: '' };
+      const def = { apiKey: '', model: 'gemini-4-hydrogen', proxyUrl: '' };
       try {
         const raw = safeGet(AI_CONFIG_KEY, '');
         if (!raw) return def;
         const parsed = JSON.parse(raw);
         return {
           apiKey: parsed.apiKey || '',
-          model: parsed.model || 'gemini-2.5-flash',
+          model: parsed.model || 'gemini-4-hydrogen',
           proxyUrl: parsed.proxyUrl || ''
         };
       } catch (e) {
@@ -827,7 +843,7 @@
       const testRes = document.getElementById('ai-test-result');
 
       if (keyInput) { keyInput.value = cfg.apiKey || ''; keyInput.type = 'password'; }
-      if (modelSelect) modelSelect.value = cfg.model || 'gemini-2.5-flash';
+      if (modelSelect) modelSelect.value = cfg.model || 'gemini-4-hydrogen';
       if (proxyInput) proxyInput.value = cfg.proxyUrl || '';
       if (testRes) {
         if (noticeMessage) {
@@ -850,7 +866,7 @@
 
     function saveAiConfig() {
       const apiKey = (document.getElementById('ai-key-input')?.value || '').trim();
-      const model = document.getElementById('ai-model-select')?.value || 'gemini-2.5-flash';
+      const model = document.getElementById('ai-model-select')?.value || 'gemini-4-hydrogen';
       const proxyUrl = (document.getElementById('ai-proxy-input')?.value || '').trim();
       safeSet(AI_CONFIG_KEY, JSON.stringify({ apiKey, model, proxyUrl }));
       updateAiStatusBadge();
@@ -883,7 +899,7 @@
 
     async function testAiConnection() {
       const apiKey = (document.getElementById('ai-key-input')?.value || '').trim() || RUNTIME_GEMINI_API_KEY;
-      const model = document.getElementById('ai-model-select')?.value || 'gemini-2.5-flash';
+      const model = document.getElementById('ai-model-select')?.value || 'gemini-4-hydrogen';
       const proxyUrl = (document.getElementById('ai-proxy-input')?.value || '').trim();
       const resBox = document.getElementById('ai-test-result');
       const btn = document.getElementById('ai-test-btn');
@@ -907,7 +923,7 @@
         });
         if (!resp.ok) {
           if (resp.status === 400 || resp.status === 403) throw new Error('API Key tidak valid atau ditolak (HTTP ' + resp.status + ').');
-          if (resp.status === 404) throw new Error('Model "' + model + '" tidak ditemukan (HTTP 404). Coba pilih gemini-2.5-flash.');
+          if (resp.status === 404) throw new Error('Model "' + model + '" tidak ditemukan (HTTP 404). Coba pilih gemini-4-hydrogen.');
           if (resp.status === 429) throw new Error('Batas kuota API tercapai (HTTP 429). Coba lagi beberapa saat.');
           throw new Error('Gagal terhubung (HTTP ' + resp.status + ').');
         }
@@ -945,7 +961,7 @@
 
       const cfg = getAiConfig();
       const candidateModels = [];
-      [cfg.model || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3-flash-preview'].forEach(m => {
+      [cfg.model || 'gemini-4-hydrogen', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview'].forEach(m => {
         if (m && !candidateModels.includes(m)) candidateModels.push(m);
       });
 
