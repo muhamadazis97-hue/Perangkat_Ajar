@@ -232,14 +232,15 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="exportJSON()" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-[11px] font-medium transition">
-            <i data-lucide="download" class="w-3.5 h-3.5 stroke-[1.75]"></i> Backup
+          <button onclick="exportBackupAll()" title="Unduh cadangan semua draf" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-[11px] font-medium transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 stroke-[1.75]"></i> Backup Semua
           </button>
           <label class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-[11px] font-medium transition cursor-pointer">
             <i data-lucide="upload" class="w-3.5 h-3.5 stroke-[1.75]"></i> Impor
             <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
           </label>
         </div>
+        <p id="backup-last-label" class="text-[10.5px] text-[#6B7280] leading-snug"></p>
       </div>
     </aside>
 
@@ -282,6 +283,10 @@
         </svg>
         <span id="ai-loading-text">Asisten AI Gemini sedang menyusun perangkat pembelajaran...</span>
       </div>
+
+      <!-- Backup Reminder -->
+      <div id="backup-reminder" class="hidden no-print"></div>
+      <div id="ai-undo-bar" class="hidden no-print"></div>
 
       <!-- Main Content Container -->
       <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-10 max-w-5xl w-full mx-auto">
@@ -437,6 +442,59 @@
     </div>
   </div>
 
+  <!-- Year Copy Modal -->
+  <div id="year-copy-modal" class="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-[1px] hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-xl border border-[#E5E7EB] max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-lg">
+      <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="font-semibold text-sm text-[#111827]">Salin ke tahun ajaran baru</h3>
+          <p id="yc-source-label" class="text-[11px] text-[#6B7280] mt-0.5 truncate"></p>
+        </div>
+        <button onclick="closeModal('year-copy-modal')" class="p-1 rounded-lg hover:bg-zinc-100 text-zinc-500 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div>
+          <label class="block text-xs font-medium text-[#111827] mb-1.5">Tahun ajaran baru</label>
+          <input id="yc-ta" type="text" inputmode="numeric" maxlength="9" placeholder="Contoh: 2027/2028" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:border-zinc-400" />
+          <p class="text-[11px] text-[#6B7280] mt-1">Draf lama tetap tersimpan sebagai arsip tahun ajaran sebelumnya.</p>
+        </div>
+        <div class="space-y-2.5">
+          <p class="text-xs font-medium text-[#111827]">Kosongkan data khusus tahun lama:</p>
+          <label class="flex items-start gap-2.5 text-xs text-[#374151] cursor-pointer"><input id="yc-prosem" type="checkbox" checked class="mt-0.5 rounded border-zinc-300 text-[#18181B] focus:ring-0" /><span>Kalender Prosem (centang jadwal TP, penanda kegiatan/libur, pekan non-efektif)</span></label>
+          <label class="flex items-start gap-2.5 text-xs text-[#374151] cursor-pointer"><input id="yc-tanggal" type="checkbox" checked class="mt-0.5 rounded border-zinc-300 text-[#18181B] focus:ring-0" /><span>Tanggal dokumen (akan tampil titik-titik untuk diisi saat dicetak)</span></label>
+          <label class="flex items-start gap-2.5 text-xs text-[#374151] cursor-pointer"><input id="yc-refleksi" type="checkbox" checked class="mt-0.5 rounded border-zinc-300 text-[#18181B] focus:ring-0" /><span>Refleksi guru &amp; murid</span></label>
+          <label class="flex items-start gap-2.5 text-xs text-[#374151] cursor-pointer"><input id="yc-kepsek" type="checkbox" class="mt-0.5 rounded border-zinc-300 text-[#18181B] focus:ring-0" /><span>Nama &amp; NIP Kepala Sekolah (jika pejabat berganti)</span></label>
+        </div>
+        <p class="text-[11px] text-[#6B7280] leading-relaxed">CP, TP/ATP, KKTP, modul ajar, pertemuan, LKPD, asesmen, dan rubrik ikut tersalin utuh.</p>
+      </div>
+      <div class="px-5 py-3 bg-[#FAFAFA] border-t border-[#E5E7EB] flex justify-end gap-2">
+        <button onclick="closeModal('year-copy-modal')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7280] border border-[#E5E7EB] bg-white hover:bg-zinc-50 transition">Batal</button>
+        <button onclick="confirmYearCopy()" class="px-4 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">Salin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Review Modal -->
+  <div id="ai-review-modal" class="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-[1px] hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-xl border border-[#E5E7EB] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-lg">
+      <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="ai-review-title" class="font-semibold text-sm text-[#111827] truncate">Tinjau hasil AI</h3>
+          <p class="text-[11px] text-[#6B7280] mt-0.5">Centang bagian yang ingin diterapkan. Bagian yang tidak dicentang tidak akan mengubah isian Anda.</p>
+        </div>
+        <button onclick="closeAiReview(true)" class="p-1 rounded-lg hover:bg-zinc-100 text-zinc-500 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ai-review-list" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+      <div class="px-5 py-3 bg-[#FAFAFA] border-t border-[#E5E7EB] flex flex-wrap items-center gap-2">
+        <button onclick="toggleAiReviewAll()" id="ai-review-toggle-all" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B7280] hover:bg-zinc-200/60 transition">Kosongkan pilihan</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeAiReview(true)" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7280] border border-[#E5E7EB] bg-white hover:bg-zinc-50 transition">Tolak semua</button>
+          <button id="ai-review-apply-btn" onclick="applyAiReview()" class="px-4 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition disabled:opacity-40">Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-[1px] hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-xl border border-[#E5E7EB] max-w-sm w-full p-5">
@@ -586,6 +644,11 @@
     const LOGO_STORAGE_KEY = 'sipendi_smpn2sanggau_custom_logo';
     const KOP_IMG_STORAGE_KEY = 'sipendi_kop_surat_img';
     const AI_CONFIG_KEY = 'sipendi_ai_config_v2';
+    const LAST_BACKUP_KEY = 'sipendi_last_backup_at';
+    const BACKUP_SNOOZE_KEY = 'sipendi_backup_snooze_until';
+    const FIRST_USE_KEY = 'sipendi_first_use_at';
+    const BACKUP_INTERVAL_DAYS = 14;      // pengingat jika sudah pernah backup
+    const BACKUP_FIRST_REMIND_DAYS = 3;   // pengingat jika belum pernah backup
     const RUNTIME_GEMINI_API_KEY = ""; // Fallback runtime key jika tersedia
 
     // Emblem Vektor SVG Perisai Segilima Biru Dongker (#1E3A5F) & Emas (#C8A24A)
@@ -974,6 +1037,20 @@
     // =========================================================================
     // 4. DATA FACTORY & 3 PRESETS SMP NEGERI 2 SANGGAU
     // =========================================================================
+    function getDefaultTahunAjaran() {
+      const now = new Date();
+      const y = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1; // tahun ajaran baru mulai Juli
+      return y + '/' + (y + 1);
+    }
+    function getTahunAjaranOptions() {
+      const cur = parseInt(getDefaultTahunAjaran().slice(0, 4), 10);
+      const list = [];
+      for (let y = cur - 1; y <= cur + 6; y++) list.push(y + '/' + (y + 1));
+      const saved = (typeof getDraft === 'function' && appState.drafts.length) ? getDraft().identitas.tahunAjaran : '';
+      if (saved && !list.includes(saved)) list.unshift(saved);
+      return list;
+    }
+
     function createEmptyDraft(name) {
       const draftName = name || 'Perangkat Baru SMPN 2 Sanggau';
       const id = 'draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
@@ -988,7 +1065,7 @@
           npsn: '30101842',
           alamatSekolah: 'Kab. Sanggau, Kalimantan Barat',
           kabKota: 'Kabupaten Sanggau',
-          tahunAjaran: '2025/2026',
+          tahunAjaran: getDefaultTahunAjaran(),
           semester: 'Ganjil',
           namaGuru: '',
           nipGuru: '',
@@ -1058,7 +1135,12 @@
           menitPenutup: '20 Menit',
           kegiatanPenutup: '',
           refleksiGuru: '',
-          refleksiMurid: ''
+          refleksiMurid: '',
+          modePertemuan: 'tunggal', // 'tunggal' (1 pertemuan) | 'multi' (1 bab, beberapa pertemuan)
+          jumlahPertemuan: 3,
+          alokasiPerPertemuan: '2 JP (2 x 40 menit)',
+          tpIds: [],
+          pertemuanList: []
         },
         asesmen: { awal: '', formatif: '', sumatif: '' },
         rubrik: [
@@ -1102,7 +1184,7 @@
           npsn: '30101842',
           alamatSekolah: 'Kab. Sanggau, Kalimantan Barat',
           kabKota: 'Kabupaten Sanggau',
-          tahunAjaran: '2025/2026',
+          tahunAjaran: getDefaultTahunAjaran(),
           semester: 'Ganjil',
           namaGuru: 'Rina Kusuma, S.Pd., Gr.',
           nipGuru: '19910514 201903 2 008',
@@ -1193,7 +1275,7 @@
           npsn: '30101842',
           alamatSekolah: 'Kab. Sanggau, Kalimantan Barat',
           kabKota: 'Kabupaten Sanggau',
-          tahunAjaran: '2025/2026',
+          tahunAjaran: getDefaultTahunAjaran(),
           semester: 'Genap',
           namaGuru: 'Budi Santoso, S.Pd.',
           nipGuru: '19881103 201504 1 002',
@@ -1280,7 +1362,7 @@
           npsn: '30101842',
           alamatSekolah: 'Kab. Sanggau, Kalimantan Barat',
           kabKota: 'Kabupaten Sanggau',
-          tahunAjaran: '2025/2026',
+          tahunAjaran: getDefaultTahunAjaran(),
           semester: 'Ganjil',
           namaGuru: 'Dian Pertiwi, M.Pd.',
           nipGuru: '19860322 201402 2 004',
@@ -1403,12 +1485,25 @@
       if (!Array.isArray(d.modulAjar.intiMemahamiPrinsip)) d.modulAjar.intiMemahamiPrinsip = [];
       if (!Array.isArray(d.modulAjar.intiMengaplikasiPrinsip)) d.modulAjar.intiMengaplikasiPrinsip = [];
       if (!Array.isArray(d.modulAjar.intiMerefleksiPrinsip)) d.modulAjar.intiMerefleksiPrinsip = [];
+      d.modulAjar.modePertemuan = d.modulAjar.modePertemuan === 'multi' ? 'multi' : 'tunggal';
+      d.modulAjar.jumlahPertemuan = Math.min(12, Math.max(1, parseInt(d.modulAjar.jumlahPertemuan, 10) || 3));
+      d.modulAjar.pertemuanList = Array.isArray(d.modulAjar.pertemuanList)
+        ? d.modulAjar.pertemuanList.map(normalizePertemuan)
+        : [];
 
       d.asesmen = { ...base.asesmen, ...(d.asesmen || {}) };
       d.rubrik = Array.isArray(d.rubrik) ? d.rubrik : [];
       d.lkpd = { ...base.lkpd, ...(d.lkpd || {}) };
       d.tindakLanjut = { ...base.tindakLanjut, ...(d.tindakLanjut || {}) };
       d.exportFilter = { ...base.exportFilter, ...(d.exportFilter || {}) };
+
+      // Bersihkan tautan TP yang sudah tidak ada (mis. TP dihapus atau diganti)
+      const validTp = new Set(d.tpList.map(function(t) { return t.id; }));
+      const cleanIds = function(arr) { return Array.isArray(arr) ? arr.filter(function(x) { return validTp.has(x); }) : []; };
+      d.modulAjar.tpIds = cleanIds(d.modulAjar.tpIds);
+      d.modulAjar.pertemuanList.forEach(function(pt) { pt.tpIds = cleanIds(pt.tpIds); });
+      d.kktp.kriteria.forEach(function(k) { k.tpIds = cleanIds(k.tpIds); });
+      d.rubrik.forEach(function(r) { r.tpIds = cleanIds(r.tpIds); });
       return d;
     }
 
@@ -1440,6 +1535,9 @@
       renderDraftSelector();
       setActiveTab(appState.activeTab || 'identitas');
       updateCompleteness();
+      renderBackupReminder();
+      // Minta browser agar tidak menghapus data otomatis saat ruang penyimpanan menipis
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     }
 
     function getDraft() {
@@ -1505,7 +1603,9 @@
         d.kktp.kriteria && d.kktp.kriteria.length > 0,
         d.modulAjar.kesiapanMurid && (d.modulAjar.dimensiProfil || []).length > 0,
         d.modulAjar.praktikPedagogis && d.modulAjar.teknologiDigital,
-        d.modulAjar.intiMemahami && d.modulAjar.intiMengaplikasi && d.modulAjar.intiMerefleksi,
+        (d.modulAjar.modePertemuan === 'multi' && d.modulAjar.pertemuanList.length > 0
+          ? d.modulAjar.pertemuanList.every(function(pt) { return pt.intiMemahami && pt.intiMengaplikasi && pt.intiMerefleksi; })
+          : d.modulAjar.intiMemahami && d.modulAjar.intiMengaplikasi && d.modulAjar.intiMerefleksi),
         d.lkpd.judul && d.lkpd.langkahKegiatan && d.rubrik.length > 0
       ];
       checks.forEach(c => { if (c) score += 10; });
@@ -1580,10 +1680,13 @@
     }
     function openPresetModal() { openModal('preset-modal'); refreshIcons(); }
 
-    function openConfirmModal(title, message, onConfirm) {
+    function openConfirmModal(title, message, onConfirm, okLabel) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
-      document.getElementById('confirm-ok-btn').onclick = function() { closeModal('confirm-modal'); onConfirm(); };
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okLabel || 'Hapus';
+      okBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-white transition ' + (okLabel ? 'bg-[#18181B] hover:bg-zinc-800' : 'bg-rose-600 hover:bg-rose-700');
+      okBtn.onclick = function() { closeModal('confirm-modal'); onConfirm(); };
       openModal('confirm-modal');
     }
 
@@ -1594,7 +1697,7 @@
       const sel = document.getElementById('draft-selector');
       if (!sel) return;
       sel.innerHTML = appState.drafts.map(d =>
-        '<option value="' + escapeHtml(d.id) + '" ' + (d.id === appState.activeDraftId ? 'selected' : '') + '>' + escapeHtml(d.name) + '</option>'
+        '<option value="' + escapeHtml(d.id) + '" ' + (d.id === appState.activeDraftId ? 'selected' : '') + '>' + escapeHtml(d.name) + (d.identitas && d.identitas.tahunAjaran ? ' • ' + escapeHtml(d.identitas.tahunAjaran) : '') + '</option>'
       ).join('');
       const badge = document.getElementById('draft-count-badge');
       if (badge) badge.textContent = appState.drafts.length;
@@ -1609,18 +1712,36 @@
 
     function openDraftModal() {
       const container = document.getElementById('draft-list-container');
-      container.innerHTML = appState.drafts.map(d => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-lg border ${d.id === appState.activeDraftId ? 'border-[#18181B] bg-[#FAFAFA]' : 'border-[#E5E7EB] bg-white'}">
-          <div class="min-w-0 flex-1 cursor-pointer" onclick="switchDraft('${escapeHtml(d.id)}'); closeModal('draft-modal');">
-            <p class="text-xs font-semibold text-[#111827] truncate">${escapeHtml(d.name)}</p>
-            <p class="text-[11px] text-[#6B7280]">${escapeHtml(d.identitas.mapel)} • Kelas ${escapeHtml(d.identitas.kelas)} • ${escapeHtml(d.identitas.semester)}</p>
+      const sorted = appState.drafts.slice().sort(function(a, b) {
+        return String(b.identitas.tahunAjaran || '').localeCompare(String(a.identitas.tahunAjaran || ''));
+      });
+      const currentTa = getDefaultTahunAjaran();
+      let lastTa = null;
+      container.innerHTML = sorted.map(function(d) {
+        const ta = d.identitas.tahunAjaran || 'Tanpa tahun ajaran';
+        let header = '';
+        if (ta !== lastTa) {
+          lastTa = ta;
+          header = '<p class="pt-2 first:pt-0 text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7280]">TA ' + escapeHtml(ta) + (ta === currentTa ? '' : ' • arsip') + '</p>';
+        }
+        const eid = escapeHtml(d.id);
+        return header + `
+        <div class="p-3 rounded-lg border ${d.id === appState.activeDraftId ? 'border-[#18181B] bg-[#FAFAFA]' : 'border-[#E5E7EB] bg-white'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1 cursor-pointer" onclick="switchDraft('${eid}'); closeModal('draft-modal');">
+              <p class="text-xs font-semibold text-[#111827] truncate">${escapeHtml(d.name)}</p>
+              <p class="text-[11px] text-[#6B7280]">${escapeHtml(d.identitas.mapel)} • Kelas ${escapeHtml(d.identitas.kelas)} • ${escapeHtml(d.identitas.semester)}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="duplicateDraft('${eid}')" title="Duplikat" class="p-1.5 rounded-md text-[#6B7280] hover:bg-zinc-100 hover:text-[#111827]"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+              <button onclick="deleteDraft('${eid}')" title="Hapus" class="p-1.5 rounded-md text-[#6B7280] hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="duplicateDraft('${escapeHtml(d.id)}')" title="Duplikat" class="p-1.5 rounded-md text-[#6B7280] hover:bg-zinc-100 hover:text-[#111827]"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-            <button onclick="deleteDraft('${escapeHtml(d.id)}')" title="Hapus" class="p-1.5 rounded-md text-[#6B7280] hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-          </div>
-        </div>
-      `).join('');
+          <button onclick="openYearCopyModal('${eid}')" class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#374151] hover:text-[#111827] underline underline-offset-2">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Salin ke tahun ajaran baru
+          </button>
+        </div>`;
+      }).join('');
       refreshIcons();
       openModal('draft-modal');
     }
@@ -1634,6 +1755,69 @@
       closeModal('draft-modal');
       setActiveTab('identitas');
       showToast('Draf baru dibuat.');
+    }
+
+    // ---------- SALIN KE TAHUN AJARAN BARU & ARSIP ----------
+    let yearCopySourceId = null;
+
+    function nextTahunAjaran(ta) {
+      const m = String(ta || '').match(/^(\d{4})\s*\/\s*(\d{4})$/);
+      if (!m) return '';
+      return (parseInt(m[1], 10) + 1) + '/' + (parseInt(m[2], 10) + 1);
+    }
+
+    function openYearCopyModal(id) {
+      const src = appState.drafts.find(function(d) { return d.id === id; });
+      if (!src) return;
+      yearCopySourceId = id;
+      document.getElementById('yc-source-label').textContent = src.name + ' • TA ' + (src.identitas.tahunAjaran || '-');
+      document.getElementById('yc-ta').value = nextTahunAjaran(src.identitas.tahunAjaran) || '';
+      ['yc-prosem', 'yc-tanggal', 'yc-refleksi'].forEach(function(k) { document.getElementById(k).checked = true; });
+      document.getElementById('yc-kepsek').checked = false;
+      closeModal('draft-modal');
+      openModal('year-copy-modal');
+      refreshIcons();
+    }
+
+    function confirmYearCopy() {
+      const src = appState.drafts.find(function(d) { return d.id === yearCopySourceId; });
+      if (!src) { closeModal('year-copy-modal'); return; }
+      const ta = document.getElementById('yc-ta').value.trim().replace(/\s+/g, '');
+      const m = ta.match(/^(\d{4})\/(\d{4})$/);
+      if (!m || parseInt(m[2], 10) !== parseInt(m[1], 10) + 1) {
+        showToast('Format tahun ajaran harus seperti 2027/2028.', 'error');
+        return;
+      }
+      if (ta === src.identitas.tahunAjaran) {
+        showToast('Tahun ajaran baru harus berbeda dari draf asal.', 'error');
+        return;
+      }
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = 'draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      copy.updatedAt = new Date().toISOString();
+      copy.identitas.tahunAjaran = ta;
+      if (document.getElementById('yc-prosem').checked) {
+        copy.prosem = {};
+        copy.prosemEvents = {};
+        if (copy.prosemConfig && copy.prosemConfig.nonEffective) copy.prosemConfig.nonEffective = {};
+      }
+      if (document.getElementById('yc-tanggal').checked) copy.identitas.tanggalDokumen = '';
+      if (document.getElementById('yc-refleksi').checked && copy.modulAjar) {
+        copy.modulAjar.refleksiGuru = '';
+        copy.modulAjar.refleksiMurid = '';
+      }
+      if (document.getElementById('yc-kepsek').checked) {
+        copy.identitas.namaKepsek = '';
+        copy.identitas.nipKepsek = '';
+      }
+      appState.drafts.unshift(normalizeDraft(copy));
+      appState.activeDraftId = copy.id;
+      yearCopySourceId = null;
+      closeModal('year-copy-modal');
+      persistState();
+      renderDraftSelector();
+      setActiveTab('identitas');
+      showToast('Disalin ke TA ' + ta + '. Periksa Identitas lalu atur ulang Prosem.');
     }
 
     function duplicateDraft(id) {
@@ -1706,7 +1890,12 @@
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const imported = normalizeDraft(JSON.parse(e.target.result));
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.type === 'backup-all' && parsed.appState && Array.isArray(parsed.appState.drafts)) {
+            restoreBackupAll(parsed);
+            return;
+          }
+          const imported = normalizeDraft(parsed);
           if (!imported.identitas || !imported.modulAjar) throw new Error('Format tidak sesuai.');
           imported.id = 'draft_' + Date.now();
           appState.drafts.unshift(imported);
@@ -1724,8 +1913,351 @@
     }
 
     // =========================================================================
+    // 7b. CADANGAN DATA (SEMUA DRAF) & PENGINGAT
+    // =========================================================================
+    function getLastBackupAt() {
+      const v = safeGet(LAST_BACKUP_KEY, '');
+      const t = v ? new Date(v).getTime() : NaN;
+      return isNaN(t) ? null : t;
+    }
+    function daysAgoText(ts) {
+      const d = Math.floor((Date.now() - ts) / 86400000);
+      if (d <= 0) return 'hari ini';
+      return d + ' hari lalu';
+    }
+
+    function exportBackupAll() {
+      clearTimeout(saveTimer);
+      persistState();
+      // Catatan keamanan: kunci API Gemini SENGAJA tidak ikut dicadangkan.
+      const payload = {
+        app: 'SiPendi',
+        type: 'backup-all',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        appState: { activeDraftId: appState.activeDraftId, drafts: appState.drafts },
+        logo: getCustomLogo(),
+        kopImage: getKopImage()
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const tgl = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = 'SiPendi_Cadangan_Semua_' + tgl + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      safeSet(LAST_BACKUP_KEY, new Date().toISOString());
+      safeRemove(BACKUP_SNOOZE_KEY);
+      renderBackupReminder();
+      showToast('Cadangan ' + appState.drafts.length + ' draf diunduh.');
+    }
+
+    function restoreBackupAll(b) {
+      const incoming = b.appState.drafts;
+      const when = b.exportedAt ? new Date(b.exportedAt).toLocaleString('id-ID') : 'tanggal tidak diketahui';
+      openConfirmModal(
+        'Pulihkan cadangan?',
+        incoming.length + ' draf dalam cadangan (' + when + ') akan digabungkan. Draf dengan ID sama hanya diganti jika versi cadangan lebih baru. Draf lain di perangkat ini tidak dihapus.',
+        function() {
+          let added = 0, replaced = 0;
+          incoming.forEach(function(raw) {
+            const d = normalizeDraft(raw);
+            const idx = appState.drafts.findIndex(function(x) { return x.id === d.id; });
+            if (idx === -1) { appState.drafts.push(d); added++; }
+            else if (new Date(d.updatedAt || 0) > new Date(appState.drafts[idx].updatedAt || 0)) { appState.drafts[idx] = d; replaced++; }
+          });
+          if (b.logo && !getCustomLogo()) safeSet(LOGO_STORAGE_KEY, b.logo);
+          if (b.kopImage && !getKopImage()) safeSet(KOP_IMG_STORAGE_KEY, b.kopImage);
+          persistState();
+          renderLogoSlots();
+          renderDraftSelector();
+          renderActiveTab();
+          showToast('Dipulihkan: ' + added + ' draf baru, ' + replaced + ' diperbarui.');
+        },
+        'Pulihkan'
+      );
+    }
+
+    function snoozeBackupReminder() {
+      safeSet(BACKUP_SNOOZE_KEY, String(Date.now() + 86400000));
+      renderBackupReminder();
+    }
+
+    function renderBackupReminder() {
+      const label = document.getElementById('backup-last-label');
+      const last = getLastBackupAt();
+      if (label) label.textContent = last ? 'Cadangan terakhir: ' + daysAgoText(last) : 'Belum pernah dicadangkan';
+
+      const el = document.getElementById('backup-reminder');
+      if (!el) return;
+      let firstUse = Date.parse(safeGet(FIRST_USE_KEY, ''));
+      if (isNaN(firstUse)) { firstUse = Date.now(); safeSet(FIRST_USE_KEY, new Date(firstUse).toISOString()); }
+
+      const snoozeUntil = Number(safeGet(BACKUP_SNOOZE_KEY, '0')) || 0;
+      const ref = last || firstUse;
+      const limit = (last ? BACKUP_INTERVAL_DAYS : BACKUP_FIRST_REMIND_DAYS) * 86400000;
+      const due = (Date.now() - ref) >= limit && Date.now() > snoozeUntil;
+
+      if (!due) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      const msg = last
+        ? 'Sudah ' + Math.floor((Date.now() - last) / 86400000) + ' hari sejak cadangan terakhir.'
+        : 'Data Anda belum pernah dicadangkan.';
+      el.classList.remove('hidden');
+      el.innerHTML =
+        '<div class="bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-amber-900">' +
+          '<span class="flex-1 min-w-[200px]">' + msg + ' Data hanya tersimpan di browser ini dan bisa hilang jika cache dibersihkan.</span>' +
+          '<button onclick="exportBackupAll()" class="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white font-medium transition">Unduh cadangan</button>' +
+          '<button onclick="snoozeBackupReminder()" class="px-3 py-1.5 rounded-lg text-amber-800 hover:bg-amber-100 font-medium transition">Besok saja</button>' +
+        '</div>';
+    }
+
+    // =========================================================================
     // 8. AI GENERATION ACTIONS (TAB 1, 3, 4, 5, 6)
     // =========================================================================
+    // =========================================================================
+    // 8a. PRATINJAU HASIL AI (TERIMA/TOLAK PER BAGIAN) & UNDO
+    // =========================================================================
+    let aiReviewState = null;
+    const aiUndoStack = [];
+
+    const AI_SECTION_DEFS = [
+      { label: 'Elemen CP & CP', paths: ['elemenCp', 'cp'] },
+      { label: 'Tujuan Pembelajaran & ATP', paths: ['tpList'] },
+      { label: 'Rubrik KKTP', paths: ['kktp.kriteria'] },
+      { label: 'Modul Ajar: Identifikasi (kesiapan, karakteristik, dimensi)', paths: ['modulAjar.kesiapanMurid', 'modulAjar.karakteristikMateri', 'modulAjar.dimensiProfil'] },
+      { label: 'Modul Ajar: Desain Pembelajaran', paths: ['modulAjar.tujuanKontekstual', 'modulAjar.lintasDisiplin', 'modulAjar.praktikPedagogis', 'modulAjar.kemitraan', 'modulAjar.lingkungan', 'modulAjar.teknologiDigital'] },
+      { label: 'Modul Ajar: Kegiatan pembelajaran (ringkasan bab)', paths: ['modulAjar.kegiatanAwal', 'modulAjar.intiMemahami', 'modulAjar.intiMengaplikasi', 'modulAjar.intiMerefleksi', 'modulAjar.kegiatanPenutup'] },
+      { label: 'Modul Ajar: Refleksi guru & murid', paths: ['modulAjar.refleksiGuru', 'modulAjar.refleksiMurid'] },
+      { label: 'Asesmen (awal, formatif, sumatif)', paths: ['asesmen'] },
+      { label: 'Rubrik Penilaian', paths: ['rubrik'] },
+      { label: 'LKPD', paths: ['lkpd'] },
+      { label: 'Pengayaan, Remedial & Kokurikuler', paths: ['tindakLanjut'] }
+    ];
+
+    function aiClone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+    function aiStable(v) { return JSON.stringify(v === undefined ? null : v); }
+    function aiDraftStable(d) { const c = aiClone(d); c.updatedAt = null; return JSON.stringify(c); }
+    function aiGetPath(o, p) { return p.split('.').reduce(function(a, k) { return a == null ? undefined : a[k]; }, o); }
+    function aiSetPath(o, p, v) {
+      const ks = p.split('.');
+      let t = o;
+      for (let i = 0; i < ks.length - 1; i++) {
+        if (t[ks[i]] == null || typeof t[ks[i]] !== 'object') t[ks[i]] = {};
+        t = t[ks[i]];
+      }
+      t[ks[ks.length - 1]] = v;
+    }
+
+    function aiFormatValue(v) {
+      if (v == null || v === '') return '(kosong)';
+      if (typeof v === 'string') return v;
+      if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+      if (Array.isArray(v)) {
+        if (!v.length) return '(kosong)';
+        return v.map(function(x) { return '• ' + aiFormatValue(x).replace(/\n/g, '\n   '); }).join('\n');
+      }
+      const lines = [];
+      Object.keys(v).forEach(function(k) {
+        if (k === 'id' || k === 'tpIds') return;
+        const val = v[k];
+        if (val == null || val === '' || (Array.isArray(val) && !val.length)) return;
+        const t = aiFormatValue(val);
+        lines.push(k.replace(/([A-Z])/g, ' $1').toLowerCase() + ': ' + (typeof val === 'object' && !Array.isArray(val) ? '\n' + t.replace(/^/gm, '  ') : t));
+      });
+      return lines.length ? lines.join('\n') : '(kosong)';
+    }
+    function aiSectionText(paths, d) {
+      if (paths.length === 1) return aiFormatValue(aiGetPath(d, paths[0]));
+      const obj = {};
+      paths.forEach(function(p) { obj[p.split('.').pop()] = aiGetPath(d, p); });
+      return aiFormatValue(obj);
+    }
+
+    function aiDiffPair(a, b) {
+      if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+        const ka = {}, kb = {};
+        Object.keys(Object.assign({}, a, b)).forEach(function(k) {
+          if (k === 'id') return;
+          if (aiStable(a[k]) !== aiStable(b[k])) { ka[k] = a[k]; kb[k] = b[k]; }
+        });
+        return [ka, kb];
+      }
+      return [a, b];
+    }
+
+    function aiBuildSections(cur, prop) {
+      const out = [];
+      AI_SECTION_DEFS.forEach(function(def) {
+        const a = def.paths.map(function(p) { return aiGetPath(cur, p); });
+        const b = def.paths.map(function(p) { return aiGetPath(prop, p); });
+        if (aiStable(a) === aiStable(b)) return;
+        const before = aiSectionText(def.paths, cur);
+        out.push({ label: def.label, paths: def.paths, before: before, after: aiSectionText(def.paths, prop), tag: before === '(kosong)' ? 'Baru' : 'Berubah', selected: true, isPertemuan: false });
+      });
+      const nCur = (aiGetPath(cur, 'modulAjar.pertemuanList') || []).length;
+      const nProp = (aiGetPath(prop, 'modulAjar.pertemuanList') || []).length;
+      for (let i = 0; i < Math.max(nCur, nProp); i++) {
+        const path = 'modulAjar.pertemuanList.' + i;
+        const a = aiGetPath(cur, path), b = aiGetPath(prop, path);
+        if (aiStable(a) === aiStable(b)) continue;
+        const title = ((b || a || {}).judul || '').trim();
+        const pair = aiDiffPair(a, b);
+        const aTxt = a === undefined ? '(belum ada)' : aiFormatValue(pair[0]);
+        const tag = b === undefined ? 'Dihapus' : (a === undefined || !(a.judul || a.kegiatanAwal || a.intiMemahami) ? 'Baru' : 'Berubah');
+        out.push({ label: 'Pertemuan ' + (i + 1) + (title ? ': ' + title : ''), paths: [path], before: aTxt, after: b === undefined ? '(dihapus)' : aiFormatValue(pair[1]), tag: tag, selected: true, isPertemuan: true });
+      }
+      return out;
+    }
+
+    // Menyiapkan hasil AI pada salinan draf, lalu menampilkannya untuk ditinjau.
+    function stageAi(label, apply, afterApply) {
+      const cur = getDraft();
+      const work = aiClone(cur);
+      try { apply(work); } catch (e) { showToast('Hasil AI tidak dapat diproses.', 'error'); return; }
+      openAiReview(label, cur, work, afterApply);
+    }
+
+    function openAiReview(label, cur, prop, afterApply) {
+      const sections = aiBuildSections(cur, prop);
+      if (!sections.length) { showToast('AI tidak mengubah isian apa pun.', 'info'); return; }
+      aiReviewState = { draftId: cur.id, label: label, proposed: prop, sections: sections, afterApply: afterApply || null };
+      renderAiReview();
+      openModal('ai-review-modal');
+      refreshIcons();
+    }
+
+    function renderAiReview() {
+      const st = aiReviewState;
+      if (!st) return;
+      document.getElementById('ai-review-title').textContent = 'Tinjau hasil AI: ' + st.label;
+      const tagCls = { 'Baru': 'bg-emerald-50 text-emerald-700 border-emerald-200', 'Berubah': 'bg-amber-50 text-amber-700 border-amber-200', 'Dihapus': 'bg-rose-50 text-rose-700 border-rose-200' };
+      document.getElementById('ai-review-list').innerHTML = st.sections.map(function(sec, i) {
+        return '<div class="border border-[#E5E7EB] rounded-lg bg-white">' +
+          '<label class="flex items-start gap-2.5 p-3 cursor-pointer">' +
+            '<input type="checkbox" ' + (sec.selected ? 'checked' : '') + ' onchange="toggleAiReviewSection(' + i + ', this.checked)" class="mt-0.5 rounded border-zinc-300 text-[#18181B] focus:ring-0" />' +
+            '<span class="flex-1 min-w-0 flex flex-wrap items-center gap-2">' +
+              '<span class="text-[13px] font-medium text-[#111827]">' + escapeHtml(sec.label) + '</span>' +
+              '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded border ' + (tagCls[sec.tag] || '') + '">' + sec.tag + '</span>' +
+            '</span>' +
+          '</label>' +
+          '<details class="px-3 pb-3 -mt-1">' +
+            '<summary class="text-[11px] text-[#6B7280] cursor-pointer select-none">Lihat perbandingan</summary>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">' +
+              '<div><p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Sekarang</p><pre class="whitespace-pre-wrap break-words text-[11.5px] leading-relaxed bg-zinc-50 border border-[#E5E7EB] rounded p-2 max-h-52 overflow-auto font-sans">' + escapeHtml(sec.before) + '</pre></div>' +
+              '<div><p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Usulan AI</p><pre class="whitespace-pre-wrap break-words text-[11.5px] leading-relaxed bg-emerald-50/50 border border-emerald-200 rounded p-2 max-h-52 overflow-auto font-sans">' + escapeHtml(sec.after) + '</pre></div>' +
+            '</div>' +
+          '</details>' +
+        '</div>';
+      }).join('');
+      updateAiReviewCount();
+    }
+
+    function updateAiReviewCount() {
+      const st = aiReviewState;
+      if (!st) return;
+      const n = st.sections.filter(function(x) { return x.selected; }).length;
+      const btn = document.getElementById('ai-review-apply-btn');
+      btn.textContent = 'Terapkan (' + n + ')';
+      btn.disabled = n === 0;
+      document.getElementById('ai-review-toggle-all').textContent = n === st.sections.length ? 'Kosongkan pilihan' : 'Pilih semua';
+    }
+
+    function toggleAiReviewSection(i, checked) {
+      if (aiReviewState && aiReviewState.sections[i]) { aiReviewState.sections[i].selected = !!checked; updateAiReviewCount(); }
+    }
+    function toggleAiReviewAll() {
+      const st = aiReviewState;
+      if (!st) return;
+      const all = st.sections.every(function(x) { return x.selected; });
+      st.sections.forEach(function(x) { x.selected = !all; });
+      renderAiReview();
+    }
+    function closeAiReview(rejected) {
+      aiReviewState = null;
+      closeModal('ai-review-modal');
+      if (rejected) showToast('Hasil AI ditolak. Isian Anda tidak berubah.', 'info');
+    }
+
+    function applyAiReview() {
+      const st = aiReviewState;
+      if (!st) return;
+      const chosen = st.sections.filter(function(x) { return x.selected; });
+      if (!chosen.length) { closeAiReview(true); return; }
+      const idx = appState.drafts.findIndex(function(x) { return x.id === st.draftId; });
+      if (idx === -1) { closeAiReview(false); showToast('Draf tujuan sudah tidak ada.', 'error'); return; }
+      const d = appState.drafts[idx];
+
+      const undoEntry = { draftId: d.id, label: st.label, before: JSON.stringify(d), afterJson: '' };
+      chosen.forEach(function(sec) {
+        sec.paths.forEach(function(path) {
+          const v = aiGetPath(st.proposed, path);
+          aiSetPath(d, path, v === undefined ? undefined : aiClone(v));
+        });
+      });
+      if (chosen.some(function(x) { return x.isPertemuan; })) {
+        d.modulAjar.pertemuanList = d.modulAjar.pertemuanList.filter(function(x) { return !!x; });
+        if (!d.modulAjar.pertemuanList.length) d.modulAjar.pertemuanList.push(createEmptyPertemuan());
+        d.modulAjar.modePertemuan = st.proposed.modulAjar.modePertemuan || d.modulAjar.modePertemuan;
+      }
+      appState.drafts[idx] = normalizeDraft(d);
+      const afterApply = st.afterApply;
+      const n = chosen.length;
+      const label = st.label;
+      closeAiReview(false);
+      if (afterApply) afterApply();
+      if (typeof activePertemuanIdx !== 'undefined') {
+        const len = appState.drafts[idx].modulAjar.pertemuanList.length;
+        if (activePertemuanIdx >= len) activePertemuanIdx = Math.max(0, len - 1);
+      }
+      persistState();
+      undoEntry.afterJson = aiDraftStable(appState.drafts[idx]);
+      aiUndoStack.push(undoEntry);
+      if (aiUndoStack.length > 5) aiUndoStack.shift();
+      renderDraftSelector();
+      renderActiveTab();
+      renderAiUndoBar();
+      showToast(n + ' bagian hasil AI diterapkan.');
+    }
+
+    function renderAiUndoBar() {
+      const el = document.getElementById('ai-undo-bar');
+      if (!el) return;
+      const e = aiUndoStack[aiUndoStack.length - 1];
+      if (!e) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      el.classList.remove('hidden');
+      el.innerHTML =
+        '<div class="bg-emerald-50 border-b border-emerald-200 px-4 sm:px-8 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-emerald-900">' +
+          '<span class="flex-1 min-w-[180px]">Hasil AI diterapkan: <b>' + escapeHtml(e.label) + '</b></span>' +
+          '<button onclick="undoAi()" class="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white font-medium transition">Urungkan</button>' +
+          '<button onclick="clearAiUndo()" class="px-3 py-1.5 rounded-lg text-emerald-800 hover:bg-emerald-100 font-medium transition">Sudah sesuai</button>' +
+        '</div>';
+    }
+
+    function clearAiUndo() { aiUndoStack.length = 0; renderAiUndoBar(); }
+
+    function undoAi() {
+      const e = aiUndoStack[aiUndoStack.length - 1];
+      if (!e) return;
+      const idx = appState.drafts.findIndex(function(x) { return x.id === e.draftId; });
+      if (idx === -1) { aiUndoStack.pop(); renderAiUndoBar(); showToast('Draf tujuan sudah tidak ada.', 'error'); return; }
+      const doIt = function() {
+        aiUndoStack.pop();
+        appState.drafts[appState.drafts.findIndex(function(x) { return x.id === e.draftId; })] = normalizeDraft(JSON.parse(e.before));
+        if (typeof activePertemuanIdx !== 'undefined') activePertemuanIdx = 0;
+        persistState();
+        renderDraftSelector();
+        renderActiveTab();
+        renderAiUndoBar();
+        showToast('Dikembalikan ke kondisi sebelum "' + e.label + '".');
+      };
+      if (aiDraftStable(appState.drafts[idx]) !== e.afterJson) {
+        openConfirmModal('Urungkan hasil AI?', 'Ada perubahan manual sesudah hasil AI diterapkan. Perubahan itu ikut hilang jika diurungkan.', doIt, 'Urungkan');
+      } else {
+        doIt();
+      }
+    }
+
     async function aiGenerateAll() {
       const d = getDraft();
       if (!d.identitas.topik || !d.identitas.topik.trim()) {
@@ -1754,24 +2286,23 @@
         '}';
       try {
         const res = await callGeminiJSON(prompt, 'AI Gemini sedang menyusun seluruh perangkat pembelajaran...');
-        if (res.elemenCp) d.elemenCp = res.elemenCp;
-        if (res.cp) d.cp = res.cp;
-        if (Array.isArray(res.tpList) && res.tpList.length) {
-          d.tpList = res.tpList.map((t, i) => ({ ...t, id: 'tp_' + Date.now() + '_' + i, jp: Number(t.jp) || 2 }));
-        }
-        if (Array.isArray(res.kktpKriteria) && res.kktpKriteria.length) {
-          d.kktp.kriteria = res.kktpKriteria.map((k, i) => ({ ...k, id: 'k_' + Date.now() + '_' + i }));
-        }
-        if (res.modulAjar) d.modulAjar = { ...d.modulAjar, ...res.modulAjar };
-        if (res.asesmen) d.asesmen = { ...d.asesmen, ...res.asesmen };
-        if (Array.isArray(res.rubrik) && res.rubrik.length) {
-          d.rubrik = res.rubrik.map((r, i) => ({ ...r, id: 'r_' + Date.now() + '_' + i }));
-        }
-        if (res.lkpd) d.lkpd = { ...d.lkpd, ...res.lkpd };
-        if (res.tindakLanjut) d.tindakLanjut = { ...d.tindakLanjut, ...res.tindakLanjut };
-        persistState();
-        renderActiveTab();
-        showToast('Seluruh perangkat berhasil dihasilkan oleh AI.');
+        stageAi('Seluruh perangkat', function(d) {
+          if (res.elemenCp) d.elemenCp = res.elemenCp;
+          if (res.cp) d.cp = res.cp;
+          if (Array.isArray(res.tpList) && res.tpList.length) {
+            d.tpList = res.tpList.map((t, i) => ({ ...t, id: 'tp_' + Date.now() + '_' + i, jp: Number(t.jp) || 2 }));
+          }
+          if (Array.isArray(res.kktpKriteria) && res.kktpKriteria.length) {
+            d.kktp.kriteria = res.kktpKriteria.map((k, i) => ({ ...k, id: 'k_' + Date.now() + '_' + i }));
+          }
+          if (res.modulAjar) d.modulAjar = { ...d.modulAjar, ...res.modulAjar };
+          if (res.asesmen) d.asesmen = { ...d.asesmen, ...res.asesmen };
+          if (Array.isArray(res.rubrik) && res.rubrik.length) {
+            d.rubrik = res.rubrik.map((r, i) => ({ ...r, id: 'r_' + Date.now() + '_' + i }));
+          }
+          if (res.lkpd) d.lkpd = { ...d.lkpd, ...res.lkpd };
+          if (res.tindakLanjut) d.tindakLanjut = { ...d.tindakLanjut, ...res.tindakLanjut };
+        });
       } catch (err) {
         handleAiErrorToast(err);
       }
@@ -1783,31 +2314,36 @@
       try {
         if (section === 'cptpatp') {
           const res = await callGeminiJSON('Buatkan Elemen CP, CP Fase D, dan 3 TP/ATP untuk ' + ctx + '. Kembalikan JSON: { "elemenCp": "string", "cp": "string", "tpList": [{ "kode": "string", "rumusan": "string", "materi": "string", "jp": 2, "semester": "' + d.identitas.semester + '" }] }', 'AI Gemini sedang menyusun CP, TP & ATP...');
-          if (res.elemenCp) d.elemenCp = res.elemenCp;
-          if (res.cp) d.cp = res.cp;
-          if (Array.isArray(res.tpList) && res.tpList.length) {
-            d.tpList = res.tpList.map((t, i) => ({ ...t, id: 'tp_' + Date.now() + '_' + i, jp: Number(t.jp) || 2 }));
-          }
+          stageAi('CP, TP & ATP', function(d) {
+            if (res.elemenCp) d.elemenCp = res.elemenCp;
+            if (res.cp) d.cp = res.cp;
+            if (Array.isArray(res.tpList) && res.tpList.length) {
+              d.tpList = res.tpList.map((t, i) => ({ ...t, id: 'tp_' + Date.now() + '_' + i, jp: Number(t.jp) || 2 }));
+            }
+          });
         } else if (section === 'kktp') {
           const res = await callGeminiJSON('Buatkan 2 kriteria rubrik KKTP 4 tingkat (Belum Berkembang, Mulai Berkembang, Berkembang Sesuai Harapan, Sangat Berkembang) untuk ' + ctx + '. Kembalikan JSON: { "kriteria": [{ "aspek": "string", "baruBerkembang": "string", "layak": "string", "cakap": "string", "mahir": "string" }] }', 'AI Gemini sedang menyusun rubrik KKTP...');
-          if (Array.isArray(res.kriteria) && res.kriteria.length) {
-            d.kktp.kriteria = res.kriteria.map((k, i) => ({ ...k, id: 'k_' + Date.now() + '_' + i }));
-          }
+          stageAi('Rubrik KKTP', function(d) {
+            if (Array.isArray(res.kriteria) && res.kriteria.length) {
+              d.kktp.kriteria = res.kriteria.map((k, i) => ({ ...k, id: 'k_' + Date.now() + '_' + i }));
+            }
+          });
         } else if (section === 'modulajar') {
           const res = await callGeminiJSON('Buatkan Modul Ajar Deep Learning untuk ' + ctx + '. Kembalikan JSON: { "kesiapanMurid": "string", "karakteristikMateri": "string", "dimensiProfil": ["penalaran_kritis", "kolaborasi", "kreativitas"], "tujuanKontekstual": "string", "lintasDisiplin": "string", "praktikPedagogis": "string", "kemitraan": "string", "lingkungan": "string", "teknologiDigital": "string", "kegiatanAwal": "string", "intiMemahami": "string", "intiMengaplikasi": "string", "intiMerefleksi": "string", "kegiatanPenutup": "string", "refleksiGuru": "string", "refleksiMurid": "string" }', 'AI Gemini sedang menyusun Modul Ajar Deep Learning...');
-          d.modulAjar = { ...d.modulAjar, ...res };
+          stageAi('Modul Ajar', function(d) {
+            d.modulAjar = { ...d.modulAjar, ...res };
+          });
         } else if (section === 'lkpd') {
           const res = await callGeminiJSON('Buatkan Asesmen (Awal, Formatif, Sumatif), 2 kriteria Rubrik Otentik (skor 1-4), LKPD lengkap, serta Pengayaan, Remedial & Kokurikuler untuk ' + ctx + '. Kembalikan JSON: { "asesmen": { "awal": "string", "formatif": "string", "sumatif": "string" }, "rubrik": [{ "kriteria": "string", "skor1": "string", "skor2": "string", "skor3": "string", "skor4": "string" }], "lkpd": { "judul": "string", "tujuan": "string", "petunjuk": "string", "pemantik": "string", "langkahKegiatan": "string", "pertanyaanRefleksi": "string" }, "tindakLanjut": { "pengayaan": "string", "remedial": "string", "kokurikuler": "string" } }', 'AI Gemini sedang menyusun LKPD, Asesmen & Kokurikuler...');
-          if (res.asesmen) d.asesmen = { ...d.asesmen, ...res.asesmen };
-          if (Array.isArray(res.rubrik) && res.rubrik.length) {
-            d.rubrik = res.rubrik.map((r, i) => ({ ...r, id: 'r_' + Date.now() + '_' + i }));
-          }
-          if (res.lkpd) d.lkpd = { ...d.lkpd, ...res.lkpd };
-          if (res.tindakLanjut) d.tindakLanjut = { ...d.tindakLanjut, ...res.tindakLanjut };
+          stageAi('LKPD, Asesmen & Kokurikuler', function(d) {
+            if (res.asesmen) d.asesmen = { ...d.asesmen, ...res.asesmen };
+            if (Array.isArray(res.rubrik) && res.rubrik.length) {
+              d.rubrik = res.rubrik.map((r, i) => ({ ...r, id: 'r_' + Date.now() + '_' + i }));
+            }
+            if (res.lkpd) d.lkpd = { ...d.lkpd, ...res.lkpd };
+            if (res.tindakLanjut) d.tindakLanjut = { ...d.tindakLanjut, ...res.tindakLanjut };
+          });
         }
-        persistState();
-        renderActiveTab();
-        showToast('Konten berhasil disusun oleh AI.');
       } catch (err) {
         handleAiErrorToast(err);
       }
@@ -2049,10 +2585,10 @@
                 </div>
                 <div>
                   <label class="${LABEL_CLS}">Tahun Ajaran</label>
-                  <select onchange="updateField('identitas.tahunAjaran', this.value)" class="${INPUT_CLS}">
-                    <option value="2025/2026" ${id.tahunAjaran === '2025/2026' ? 'selected' : ''}>2025/2026</option>
-                    <option value="2026/2027" ${id.tahunAjaran === '2026/2027' ? 'selected' : ''}>2026/2027</option>
-                  </select>
+                  <input type="text" list="tahun-ajaran-list" inputmode="numeric" maxlength="9" value="${escapeHtml(id.tahunAjaran)}" placeholder="Contoh: 2027/2028"
+                    oninput="updateField('identitas.tahunAjaran', this.value.trim())" class="${INPUT_CLS}" />
+                  <datalist id="tahun-ajaran-list">${getTahunAjaranOptions().map(t => '<option value="' + t + '"></option>').join('')}</datalist>
+                  <p class="text-[11px] text-[#9CA3AF] mt-1">Ketik sendiri (format 2027/2028) atau pilih dari saran.</p>
                 </div>
               </div>
             </div>
@@ -2556,7 +3092,7 @@
                 <tbody class="divide-y divide-[#E5E7EB]">
                   ${d.kktp.kriteria.map((k, idx) => `
                     <tr>
-                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'aspek', this.value)" class="${INPUT_CLS} p-1.5 text-xs font-medium">${escapeHtml(k.aspek)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'aspek', this.value)" class="${INPUT_CLS} p-1.5 text-xs font-medium">${escapeHtml(k.aspek)}</textarea>${renderTpLinkChips('kktp', idx, k.tpIds, true)}</td>
                       <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'baruBerkembang', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(k.baruBerkembang)}</textarea></td>
                       <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'layak', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(k.layak)}</textarea></td>
                       <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'cakap', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(k.cakap)}</textarea></td>
@@ -2757,11 +3293,13 @@
       return `
         <div class="space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3 ${CARD_CLS} py-4">
-            <p class="text-xs text-[#6B7280]">Struktur <strong>Modul Ajar Deep Learning</strong>: Identifikasi, Desain Pembelajaran, Pengalaman Belajar (3 Fase), &amp; Refleksi.</p>
+            <p class="text-xs text-[#6B7280]">Struktur <strong>Modul Ajar Deep Learning</strong>: Identifikasi, Desain Pembelajaran, Pengalaman Belajar (1 pertemuan atau 1 bab), &amp; Refleksi.</p>
             <button onclick="aiGenerateTab('modulajar')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Bantuan AI
             </button>
           </div>
+
+          ${renderKeselarasanCard(getDraft())}
 
           <div class="${CARD_CLS} space-y-4">
             <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">A. Identifikasi</h3>
@@ -2797,12 +3335,16 @@
             </div>
           </div>
 
+          ${renderCakupanModulCard(m)}
+
+          ${m.modePertemuan === 'multi' ? renderPengalamanBab(m) : `
+          ${renderTpLinkSingle()}
           <div class="${CARD_CLS} space-y-5">
             <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">C. Pengalaman Belajar (3 Fase Deep Learning)</h3>
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <label class="text-xs font-medium text-[#111827]">Kegiatan Pendahuluan</label>
-                <input type="text" value="${escapeHtml(m.menitAwal)}" oninput="updateField('modulAjar.menitAwal', this.value)" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
+                <input type="text" value="${escapeHtml(m.menitAwal)}" oninput="updateField('modulAjar.menitAwal', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
               </div>
               <textarea rows="3" oninput="updateField('modulAjar.kegiatanAwal', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanAwal)}</textarea>
             </div>
@@ -2811,7 +3353,7 @@
               <div class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-xs font-semibold text-[#111827]">Fase 1 — Memahami</label>
-                  <input type="text" value="${escapeHtml(m.menitMemahami)}" oninput="updateField('modulAjar.menitMemahami', this.value)" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
+                  <input type="text" value="${escapeHtml(m.menitMemahami)}" oninput="updateField('modulAjar.menitMemahami', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
                 </div>
                 ${renderPrinsipChips('intiMemahamiPrinsip', m.intiMemahamiPrinsip)}
                 <textarea rows="3" oninput="updateField('modulAjar.intiMemahami', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMemahami)}</textarea>
@@ -2820,7 +3362,7 @@
               <div class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-xs font-semibold text-[#111827]">Fase 2 — Mengaplikasi</label>
-                  <input type="text" value="${escapeHtml(m.menitMengaplikasi)}" oninput="updateField('modulAjar.menitMengaplikasi', this.value)" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
+                  <input type="text" value="${escapeHtml(m.menitMengaplikasi)}" oninput="updateField('modulAjar.menitMengaplikasi', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
                 </div>
                 ${renderPrinsipChips('intiMengaplikasiPrinsip', m.intiMengaplikasiPrinsip)}
                 <textarea rows="3" oninput="updateField('modulAjar.intiMengaplikasi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMengaplikasi)}</textarea>
@@ -2829,7 +3371,7 @@
               <div class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-xs font-semibold text-[#111827]">Fase 3 — Merefleksi</label>
-                  <input type="text" value="${escapeHtml(m.menitMerefleksi)}" oninput="updateField('modulAjar.menitMerefleksi', this.value)" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
+                  <input type="text" value="${escapeHtml(m.menitMerefleksi)}" oninput="updateField('modulAjar.menitMerefleksi', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
                 </div>
                 ${renderPrinsipChips('intiMerefleksiPrinsip', m.intiMerefleksiPrinsip)}
                 <textarea rows="3" oninput="updateField('modulAjar.intiMerefleksi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMerefleksi)}</textarea>
@@ -2839,11 +3381,12 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <label class="text-xs font-medium text-[#111827]">Kegiatan Penutup</label>
-                <input type="text" value="${escapeHtml(m.menitPenutup)}" oninput="updateField('modulAjar.menitPenutup', this.value)" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
+                <input type="text" value="${escapeHtml(m.menitPenutup)}" oninput="updateField('modulAjar.menitPenutup', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
               </div>
               <textarea rows="2" oninput="updateField('modulAjar.kegiatanPenutup', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanPenutup)}</textarea>
             </div>
           </div>
+          `}
 
           <div class="${CARD_CLS} space-y-4">
             <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">D. Refleksi Guru &amp; Murid</h3>
@@ -2876,6 +3419,852 @@
       persistState(); renderActiveTab();
     }
 
+    // ---------------- PENGALAMAN BELAJAR: 1 BAB = BEBERAPA PERTEMUAN ----------------
+    let activePertemuanIdx = 0;
+
+    function createEmptyPertemuan() {
+      return {
+        id: 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        judul: '',
+        tujuan: '',
+        alokasi: '2 JP (2 x 40 menit)',
+        menitAwal: '10 Menit', kegiatanAwal: '',
+        menitMemahami: '20 Menit', intiMemahami: '', intiMemahamiPrinsip: ['Berkesadaran (Mindful)'],
+        menitMengaplikasi: '25 Menit', intiMengaplikasi: '', intiMengaplikasiPrinsip: ['Bermakna (Meaningful)'],
+        menitMerefleksi: '15 Menit', intiMerefleksi: '', intiMerefleksiPrinsip: ['Menggembirakan (Joyful)'],
+        menitPenutup: '10 Menit', kegiatanPenutup: '',
+        asesmenPertemuan: '',
+        media: '',
+        lkpd: { judul: '', tujuan: '', petunjuk: '', pemantik: '', langkahKegiatan: '', pertanyaanRefleksi: '' },
+        rubrik: [],
+        tpIds: []
+      };
+    }
+
+    function normalizePertemuan(p) {
+      const base = createEmptyPertemuan();
+      const o = Object.assign({}, base, (p && typeof p === 'object') ? p : {});
+      if (!(p && p.id)) o.id = base.id;
+      ['intiMemahamiPrinsip', 'intiMengaplikasiPrinsip', 'intiMerefleksiPrinsip', 'tpIds'].forEach(function(k) {
+        if (!Array.isArray(o[k])) o[k] = [];
+      });
+      o.lkpd = Object.assign({}, base.lkpd, (o.lkpd && typeof o.lkpd === 'object') ? o.lkpd : {});
+      o.rubrik = Array.isArray(o.rubrik) ? o.rubrik : [];
+      o.media = typeof o.media === 'string' ? o.media : '';
+      return o;
+    }
+
+    function getActivePertemuanIdx(m) {
+      const n = m.pertemuanList.length;
+      if (n === 0) return 0;
+      return Math.min(Math.max(activePertemuanIdx, 0), n - 1);
+    }
+
+    function pertemuanHasContent(pt) {
+      return !!(pt.judul || pt.tujuan || pt.kegiatanAwal || pt.intiMemahami || pt.intiMengaplikasi || pt.intiMerefleksi || pt.kegiatanPenutup);
+    }
+
+    function setModePertemuan(mode) {
+      const d = getDraft();
+      const m = d.modulAjar;
+      m.modePertemuan = mode === 'multi' ? 'multi' : 'tunggal';
+      if (m.modePertemuan === 'multi' && m.pertemuanList.length === 0) {
+        const pt = createEmptyPertemuan();
+        const hasSingle = m.kegiatanAwal || m.intiMemahami || m.intiMengaplikasi || m.intiMerefleksi || m.kegiatanPenutup;
+        if (hasSingle) {
+          // Bawa isi pengalaman belajar 1 pertemuan yang sudah ada menjadi Pertemuan 1
+          ['menitAwal', 'kegiatanAwal', 'menitMemahami', 'intiMemahami', 'menitMengaplikasi', 'intiMengaplikasi',
+           'menitMerefleksi', 'intiMerefleksi', 'menitPenutup', 'kegiatanPenutup'].forEach(function(k) { pt[k] = m[k] || ''; });
+          pt.intiMemahamiPrinsip = (m.intiMemahamiPrinsip || []).slice();
+          pt.intiMengaplikasiPrinsip = (m.intiMengaplikasiPrinsip || []).slice();
+          pt.intiMerefleksiPrinsip = (m.intiMerefleksiPrinsip || []).slice();
+        }
+        m.pertemuanList.push(pt);
+      }
+      activePertemuanIdx = 0;
+      persistState();
+      renderActiveTab();
+    }
+
+    function selectPertemuan(idx) {
+      activePertemuanIdx = idx;
+      renderActiveTab();
+    }
+
+    function addPertemuan() {
+      const m = getDraft().modulAjar;
+      if (m.pertemuanList.length >= 12) { showToast('Maksimal 12 pertemuan per bab.', 'error'); return; }
+      const pt = createEmptyPertemuan();
+      pt.alokasi = m.alokasiPerPertemuan || pt.alokasi;
+      m.pertemuanList.push(pt);
+      activePertemuanIdx = m.pertemuanList.length - 1;
+      persistState();
+      renderActiveTab();
+    }
+
+    function duplicatePertemuan(idx) {
+      const m = getDraft().modulAjar;
+      const src = m.pertemuanList[idx];
+      if (!src || m.pertemuanList.length >= 12) return;
+      const copy = normalizePertemuan(JSON.parse(JSON.stringify(src)));
+      copy.id = 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      copy.judul = (src.judul ? src.judul + ' (salinan)' : '');
+      m.pertemuanList.splice(idx + 1, 0, copy);
+      activePertemuanIdx = idx + 1;
+      persistState();
+      renderActiveTab();
+    }
+
+    function movePertemuan(idx, dir) {
+      const list = getDraft().modulAjar.pertemuanList;
+      const to = idx + dir;
+      if (to < 0 || to >= list.length) return;
+      const tmp = list[idx]; list[idx] = list[to]; list[to] = tmp;
+      activePertemuanIdx = to;
+      persistState();
+      renderActiveTab();
+    }
+
+    function deletePertemuan(idx) {
+      const m = getDraft().modulAjar;
+      if (!m.pertemuanList[idx]) return;
+      if (m.pertemuanList.length <= 1) { showToast('Minimal harus ada 1 pertemuan.', 'error'); return; }
+      openConfirmModal('Hapus Pertemuan ' + (idx + 1) + '?', 'Isi pengalaman belajar pada pertemuan ini akan dihapus dan tidak dapat dikembalikan.', function() {
+        const mm = getDraft().modulAjar;
+        mm.pertemuanList.splice(idx, 1);
+        activePertemuanIdx = Math.min(idx, mm.pertemuanList.length - 1);
+        persistState();
+        renderActiveTab();
+      });
+    }
+
+    function togglePrinsipPertemuan(idx, field, prinsip) {
+      const pt = getDraft().modulAjar.pertemuanList[idx];
+      if (!pt) return;
+      if (!Array.isArray(pt[field])) pt[field] = [];
+      pt[field] = pt[field].includes(prinsip) ? pt[field].filter(function(x) { return x !== prinsip; }) : pt[field].concat([prinsip]);
+      persistState();
+      renderActiveTab();
+    }
+
+    function renderCakupanModulCard(m) {
+      const isMulti = m.modePertemuan === 'multi';
+      const btn = function(mode, label, icon, active) {
+        return '<button type="button" onclick="setModePertemuan(\'' + mode + '\')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium transition ' +
+          (active ? 'bg-[#18181B] text-white border-[#18181B]' : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-zinc-50') + '">' +
+          '<i data-lucide="' + icon + '" class="w-3.5 h-3.5"></i> ' + label + '</button>';
+      };
+      return '<div class="' + CARD_CLS + ' space-y-3">' +
+        '<div><h3 class="text-sm font-semibold text-[#111827]">Cakupan Pengalaman Belajar</h3>' +
+        '<p class="text-xs text-[#6B7280] mt-1">Pilih apakah modul ini dirancang untuk satu pertemuan saja, atau satu bab yang terdiri dari beberapa pertemuan. Isi yang sudah ada tidak hilang saat Anda berpindah mode.</p></div>' +
+        '<div class="flex flex-col sm:flex-row gap-2">' +
+          btn('tunggal', '1 Pertemuan', 'file-text', !isMulti) +
+          btn('multi', '1 Bab (Beberapa Pertemuan)', 'layers', isMulti) +
+        '</div></div>';
+    }
+
+    function renderPengalamanBab(m) {
+      const list = m.pertemuanList;
+      const idx = getActivePertemuanIdx(m);
+      const pt = list[idx];
+      if (!pt) return '';
+      const pre = 'modulAjar.pertemuanList.' + idx + '.';
+      const totalPertemuan = list.length;
+
+      const tabs = list.map(function(x, i) {
+        const active = i === idx;
+        const filled = pertemuanHasContent(x);
+        return '<button type="button" onclick="selectPertemuan(' + i + ')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition ' +
+          (active ? 'bg-[#18181B] text-white border-[#18181B]' : 'bg-white text-[#374151] border-[#E5E7EB] hover:bg-zinc-50') + '">' +
+          'Pertemuan ' + (i + 1) +
+          '<span class="w-1.5 h-1.5 rounded-full ' + (filled ? 'bg-emerald-400' : (active ? 'bg-zinc-500' : 'bg-zinc-300')) + '"></span></button>';
+      }).join('');
+
+      const chips = function(field, selectedArr) {
+        const arr = Array.isArray(selectedArr) ? selectedArr : [];
+        return '<div class="flex flex-wrap gap-1.5">' + PRINSIP_DL.map(function(pr) {
+          const on = arr.includes(pr);
+          return '<button type="button" onclick="togglePrinsipPertemuan(' + idx + ', \'' + field + '\', \'' + pr + '\')" class="px-2.5 py-1 rounded-md text-[11px] font-medium border transition ' +
+            (on ? 'bg-[#18181B] text-white border-[#18181B]' : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-zinc-50') + '">' + (on ? '✓ ' : '') + pr + '</button>';
+        }).join('') + '</div>';
+      };
+
+      const menit = function(field, bg) {
+        return '<input type="text" value="' + escapeHtml(pt[field]) + '" oninput="updateField(\'' + pre + field + '\', this.value); refreshTimeBadge()" class="w-24 rounded-md border border-[#E5E7EB] ' + (bg || '') + ' px-2 py-1 text-xs text-center" />';
+      };
+      const area = function(field, rows) {
+        return '<textarea rows="' + rows + '" oninput="updateField(\'' + pre + field + '\', this.value)" class="' + INPUT_CLS + '">' + escapeHtml(pt[field]) + '</textarea>';
+      };
+      const iconBtn = function(onclick, icon, title, extra) {
+        return '<button type="button" onclick="' + onclick + '" title="' + title + '" class="p-1.5 rounded-md border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#374151] transition ' + (extra || '') + '"><i data-lucide="' + icon + '" class="w-3.5 h-3.5"></i></button>';
+      };
+
+      return '' +
+        '<div class="' + CARD_CLS + ' space-y-4">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3 pb-2.5 border-b border-[#E5E7EB]">' +
+            '<div><h3 class="text-sm font-semibold text-[#111827]">C. Pengalaman Belajar per Pertemuan (3 Fase Deep Learning)</h3>' +
+            '<p class="text-xs text-[#6B7280] mt-1">Satu bab terdiri dari ' + totalPertemuan + ' pertemuan. Setiap pertemuan memiliki alur Pendahuluan – Memahami – Mengaplikasi – Merefleksi – Penutup sendiri.</p></div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-[110px_1fr_auto] gap-3 items-end p-3 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB]">' +
+            '<div><label class="' + LABEL_CLS + '">Jumlah pertemuan</label>' +
+              '<input type="number" min="1" max="12" value="' + m.jumlahPertemuan + '" oninput="updateField(\'modulAjar.jumlahPertemuan\', Math.min(12, Math.max(1, parseInt(this.value, 10) || 1)))" class="' + INPUT_CLS + '" /></div>' +
+            '<div><label class="' + LABEL_CLS + '">Alokasi tiap pertemuan</label>' +
+              '<input type="text" value="' + escapeHtml(m.alokasiPerPertemuan) + '" oninput="updateField(\'modulAjar.alokasiPerPertemuan\', this.value)" placeholder="Contoh: 2 JP (2 x 40 menit)" class="' + INPUT_CLS + '" /></div>' +
+            '<button type="button" onclick="aiGenerateBab()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">' +
+              '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Susun semua pertemuan (AI)</button>' +
+          '</div>' +
+
+          '<div id="bab-strip">' + buildBabStripHTML(getDraft()) + '</div>' +
+          '<div class="flex items-center gap-2 overflow-x-auto pb-1">' + tabs +
+            '<button type="button" onclick="addPertemuan()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-dashed border-zinc-300 text-xs font-medium text-[#374151] hover:bg-zinc-50 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah</button>' +
+          '</div>' +
+
+          '<div class="p-4 rounded-xl border border-[#E5E7EB] space-y-5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<span class="text-sm font-semibold text-[#111827]">Pertemuan ke-' + (idx + 1) + ' dari ' + totalPertemuan + '</span>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button type="button" onclick="aiGeneratePertemuan(' + idx + ')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[11px] font-medium text-[#111827] transition"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Bantuan AI pertemuan ini</button>' +
+                iconBtn('movePertemuan(' + idx + ', -1)', 'arrow-left', 'Geser ke kiri', idx === 0 ? 'opacity-40 pointer-events-none' : '') +
+                iconBtn('movePertemuan(' + idx + ', 1)', 'arrow-right', 'Geser ke kanan', idx === totalPertemuan - 1 ? 'opacity-40 pointer-events-none' : '') +
+                iconBtn('duplicatePertemuan(' + idx + ')', 'copy', 'Duplikat pertemuan') +
+                iconBtn('deletePertemuan(' + idx + ')', 'trash-2', 'Hapus pertemuan', 'text-rose-600') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid grid-cols-1 md:grid-cols-[1fr_200px] gap-4">' +
+              '<div><label class="' + LABEL_CLS + '">Sub-topik / Judul Pertemuan</label>' +
+                '<input type="text" value="' + escapeHtml(pt.judul) + '" oninput="updateField(\'' + pre + 'judul\', this.value)" placeholder="Contoh: Organ penyusun sistem pencernaan" class="' + INPUT_CLS + '" /></div>' +
+              '<div><label class="' + LABEL_CLS + '">Alokasi Waktu</label>' +
+                '<input type="text" value="' + escapeHtml(pt.alokasi) + '" oninput="updateField(\'' + pre + 'alokasi\', this.value); refreshTimeBadge()" class="' + INPUT_CLS + '" /></div>' +
+            '</div>' +
+            renderTpLinkChips('pertemuan', idx, pt.tpIds) + '<div id="time-badge">' + buildTimeBadgeHTML(getDraft()) + '</div>' +
+            '<div><label class="' + LABEL_CLS + '">Tujuan Pembelajaran Pertemuan Ini</label>' + area('tujuan', 2) + '</div>' +
+
+            '<div>' +
+              '<div class="flex items-center justify-between gap-2 mb-1.5"><label class="text-xs font-medium text-[#111827]">Kegiatan Pendahuluan</label>' + menit('menitAwal') + '</div>' +
+              area('kegiatanAwal', 3) +
+            '</div>' +
+
+            '<div class="p-4 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] space-y-5">' +
+              '<div class="space-y-2">' +
+                '<div class="flex items-center justify-between gap-2"><label class="text-xs font-semibold text-[#111827]">Fase 1 — Memahami</label>' + menit('menitMemahami', 'bg-white') + '</div>' +
+                chips('intiMemahamiPrinsip', pt.intiMemahamiPrinsip) + area('intiMemahami', 3) +
+              '</div>' +
+              '<div class="space-y-2">' +
+                '<div class="flex items-center justify-between gap-2"><label class="text-xs font-semibold text-[#111827]">Fase 2 — Mengaplikasi</label>' + menit('menitMengaplikasi', 'bg-white') + '</div>' +
+                chips('intiMengaplikasiPrinsip', pt.intiMengaplikasiPrinsip) + area('intiMengaplikasi', 3) +
+              '</div>' +
+              '<div class="space-y-2">' +
+                '<div class="flex items-center justify-between gap-2"><label class="text-xs font-semibold text-[#111827]">Fase 3 — Merefleksi</label>' + menit('menitMerefleksi', 'bg-white') + '</div>' +
+                chips('intiMerefleksiPrinsip', pt.intiMerefleksiPrinsip) + area('intiMerefleksi', 3) +
+              '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="flex items-center justify-between gap-2 mb-1.5"><label class="text-xs font-medium text-[#111827]">Kegiatan Penutup</label>' + menit('menitPenutup') + '</div>' +
+              area('kegiatanPenutup', 2) +
+            '</div>' +
+            renderPertemuanPenilaian(pt, idx) +
+          '</div>' +
+        '</div>';
+    }
+
+    // ---- AI: pertemuan tunggal & seluruh bab ----
+    function applyAiPertemuan(target, res, tpList) {
+      if (!res || typeof res !== 'object') return;
+      if (Array.isArray(res.tpKode) && Array.isArray(tpList)) {
+        const norm = function(x) { return String(x || '').replace(/\s+/g, '').toLowerCase(); };
+        const ids = [];
+        res.tpKode.forEach(function(kode) {
+          const hit = tpList.find(function(t) { return norm(t.kode) === norm(kode); });
+          if (hit && !ids.includes(hit.id)) ids.push(hit.id);
+        });
+        if (ids.length) target.tpIds = ids;
+      }
+      ['judul', 'tujuan', 'alokasi', 'menitAwal', 'kegiatanAwal', 'menitMemahami', 'intiMemahami',
+       'menitMengaplikasi', 'intiMengaplikasi', 'menitMerefleksi', 'intiMerefleksi', 'menitPenutup',
+       'kegiatanPenutup', 'asesmenPertemuan'].forEach(function(k) {
+        if (typeof res[k] === 'string' && res[k].trim()) target[k] = res[k];
+      });
+      [['prinsipMemahami', 'intiMemahamiPrinsip'], ['prinsipMengaplikasi', 'intiMengaplikasiPrinsip'], ['prinsipMerefleksi', 'intiMerefleksiPrinsip']].forEach(function(pair) {
+        if (Array.isArray(res[pair[0]])) {
+          const valid = res[pair[0]].filter(function(x) { return PRINSIP_DL.includes(x); });
+          if (valid.length) target[pair[1]] = valid;
+        }
+      });
+    }
+
+    function pertemuanJsonSchema() {
+      return '{ "judul": "string (sub-topik pertemuan)", "tujuan": "string", "alokasi": "string", "tpKode": ["TP.1"], ' +
+        '"menitAwal": "10 Menit", "kegiatanAwal": "string", ' +
+        '"menitMemahami": "20 Menit", "intiMemahami": "string", "prinsipMemahami": ["Berkesadaran (Mindful)"], ' +
+        '"menitMengaplikasi": "25 Menit", "intiMengaplikasi": "string", "prinsipMengaplikasi": ["Bermakna (Meaningful)"], ' +
+        '"menitMerefleksi": "15 Menit", "intiMerefleksi": "string", "prinsipMerefleksi": ["Menggembirakan (Joyful)"], ' +
+        '"menitPenutup": "10 Menit", "kegiatanPenutup": "string", "asesmenPertemuan": "string" }';
+    }
+
+    function babContextText(d) {
+      const m = d.modulAjar;
+      const tp = (d.tpList || []).map(function(t) { return (t.kode || 'TP') + ': ' + (t.rumusan || '-'); }).filter(function(x) { return x.length > 8; }).join('; ');
+      return 'SMP Kelas ' + d.identitas.kelas + ' (Fase D), Mapel: ' + d.identitas.mapel + ', Topik/Bab: "' + (d.identitas.topik || 'Umum') + '", Semester: ' + d.identitas.semester +
+        (tp ? '. Tujuan Pembelajaran bab: ' + tp : '') +
+        (m.tujuanKontekstual ? '. Tujuan kontekstual bab: ' + m.tujuanKontekstual : '');
+    }
+
+    async function aiGenerateBab() {
+      const d = getDraft();
+      const m = d.modulAjar;
+      if (!d.identitas.topik || !d.identitas.topik.trim()) {
+        showToast('Isi terlebih dahulu Topik/Materi Pokok (bab) di tab Identitas.', 'error');
+        return;
+      }
+      const run = async function() {
+        const dd = getDraft();
+        const mm = dd.modulAjar;
+        const n = mm.jumlahPertemuan;
+        const prompt = 'Rancang Pengalaman Belajar Pembelajaran Mendalam (Deep Learning) untuk SATU BAB yang terdiri dari ' + n + ' pertemuan. Konteks: ' + babContextText(dd) +
+          '. Alokasi tiap pertemuan: ' + (mm.alokasiPerPertemuan || '2 JP (2 x 40 menit)') + '.\n' +
+          'Aturan: (1) Pertemuan harus berurutan dan berkelanjutan: awal membangun pemahaman konsep, tengah menerapkan/menyelidiki, akhir menghasilkan produk/proyek, presentasi, dan refleksi bab. ' +
+          '(2) Setiap pertemuan utuh dengan alur Pendahuluan, Memahami, Mengaplikasi, Merefleksi, Penutup; jangan mengulang kegiatan yang sama antar pertemuan. ' +
+          '(3) Total menit tiap pertemuan sesuai alokasi; tulis menit sebagai teks seperti "20 Menit". ' +
+          '(4) Tulis kegiatan secara ringkas, bernomor, dan kontekstual. (5) Isi "tpKode" dengan kode TP (persis seperti pada daftar Tujuan Pembelajaran bab) yang dicapai pada pertemuan itu; setiap TP harus tercakup minimal satu pertemuan. (6) Isi prinsip hanya dari: "Berkesadaran (Mindful)", "Bermakna (Meaningful)", "Menggembirakan (Joyful)".\n' +
+          'Kembalikan JSON persis: { "pertemuan": [ ' + pertemuanJsonSchema() + ' ] } dengan tepat ' + n + ' elemen pada array pertemuan.';
+        try {
+          const res = await callGeminiJSON(prompt, 'AI Gemini sedang menyusun ' + n + ' pertemuan untuk satu bab...');
+          if (!res || !Array.isArray(res.pertemuan) || res.pertemuan.length === 0) throw new Error('EMPTY_RESPONSE');
+          stageAi('Pertemuan satu bab (' + Math.min(res.pertemuan.length, 12) + ' pertemuan)', function(w) {
+            const wm = w.modulAjar;
+            wm.pertemuanList = res.pertemuan.slice(0, 12).map(function(item) {
+              const pt = createEmptyPertemuan();
+              pt.alokasi = wm.alokasiPerPertemuan || pt.alokasi;
+              applyAiPertemuan(pt, item, w.tpList);
+              return pt;
+            });
+            wm.modePertemuan = 'multi';
+          }, function() { activePertemuanIdx = 0; });
+        } catch (err) {
+          handleAiErrorToast(err);
+        }
+      };
+      run(); // hasil AI kini ditinjau dulu sebelum menimpa isian
+    }
+
+    // ---------- MEDIA, LKPD & PENILAIAN PER PERTEMUAN ----------
+    function renderPertemuanPenilaian(pt, idx) {
+      const pre = 'modulAjar.pertemuanList.' + idx + '.';
+      const ta = function(path, rows, val, ph) {
+        return `<textarea rows="${rows}" oninput="updateField('${pre}${path}', this.value)" ${ph ? `placeholder="${escapeHtml(ph)}"` : ''} class="${INPUT_CLS}">${escapeHtml(val)}</textarea>`;
+      };
+      const inp = function(path, val) {
+        return `<input type="text" value="${escapeHtml(val)}" oninput="updateField('${pre}${path}', this.value)" class="${INPUT_CLS}" />`;
+      };
+      const lab = function(t) { return `<label class="${LABEL_CLS}">${t}</label>`; };
+      const L = pt.lkpd || {};
+      const rb = pt.rubrik || [];
+      const lkpdFilled = !!(L.judul || L.tujuan || L.petunjuk || L.pemantik || L.langkahKegiatan || L.pertanyaanRefleksi);
+      const badge = function(on, text) {
+        return `<span class="ml-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${on ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-zinc-50 text-zinc-500 border-zinc-200'}">${text}</span>`;
+      };
+      const rubrikCards = rb.map(function(r, ri) {
+        return `<div class="p-3 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] space-y-2">
+          <div class="flex items-start gap-2">
+            <div class="flex-1">${lab('Aspek ' + (ri + 1))}<input type="text" value="${escapeHtml(r.kriteria)}" oninput="updateField('${pre}rubrik.${ri}.kriteria', this.value)" class="${INPUT_CLS}" /></div>
+            <button type="button" onclick="deleteRubrikPertemuan(${idx}, ${ri})" title="Hapus aspek" class="mt-5 p-1.5 rounded-md text-zinc-400 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${[1, 2, 3, 4].map(function(n) {
+              return `<div>${lab('Skor ' + n)}<textarea rows="2" oninput="updateField('${pre}rubrik.${ri}.skor${n}', this.value)" class="${INPUT_CLS} text-xs">${escapeHtml(r['skor' + n])}</textarea></div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+
+      return `<div class="p-4 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-[#111827]">Media, LKPD &amp; Penilaian Pertemuan ke-${idx + 1}</span>
+          <button type="button" onclick="aiGeneratePenilaianPertemuan(${idx})" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[11px] font-medium text-[#111827] transition"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Bantuan AI</button>
+        </div>
+        <div>${lab('Media &amp; Sumber Belajar')}${ta('media', 2, pt.media, 'Contoh: 1. Video singkat ... 2. Model/alat peraga ... 3. Buku siswa hlm. ...')}</div>
+        <div>${lab('Asesmen Formatif Pertemuan Ini')}${ta('asesmenPertemuan', 2, pt.asesmenPertemuan, 'Teknik dan instrumen singkat, misalnya observasi diskusi, tanya jawab, atau exit ticket.')}</div>
+        <details ${lkpdFilled ? 'open' : ''} class="rounded-lg border border-[#E5E7EB] bg-white">
+          <summary class="px-3 py-2 text-xs font-medium text-[#111827] cursor-pointer select-none">LKPD Pertemuan Ini${badge(lkpdFilled, lkpdFilled ? 'terisi' : 'kosong')}</summary>
+          <div class="p-3 grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-[#E5E7EB]">
+            <div>${lab('Judul LKPD')}${inp('lkpd.judul', L.judul)}</div>
+            <div>${lab('Tujuan LKPD')}${inp('lkpd.tujuan', L.tujuan)}</div>
+            <div>${lab('Petunjuk Kerja')}${ta('lkpd.petunjuk', 3, L.petunjuk)}</div>
+            <div>${lab('Pertanyaan Pemantik')}${ta('lkpd.pemantik', 3, L.pemantik)}</div>
+            <div>${lab('Langkah Aktivitas')}${ta('lkpd.langkahKegiatan', 4, L.langkahKegiatan)}</div>
+            <div>${lab('Pertanyaan Refleksi Siswa')}${ta('lkpd.pertanyaanRefleksi', 4, L.pertanyaanRefleksi)}</div>
+          </div>
+        </details>
+        <details ${rb.length ? 'open' : ''} class="rounded-lg border border-[#E5E7EB] bg-white">
+          <summary class="px-3 py-2 text-xs font-medium text-[#111827] cursor-pointer select-none">Rubrik Pertemuan Ini (Skor 1–4)${badge(rb.length > 0, rb.length ? rb.length + ' aspek' : 'pakai rubrik bab')}</summary>
+          <div class="p-3 space-y-3 border-t border-[#E5E7EB]">
+            ${rubrikCards}
+            <button type="button" onclick="addRubrikPertemuan(${idx})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-zinc-300 text-xs font-medium text-[#374151] hover:bg-zinc-50 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah aspek</button>
+            <p class="text-[11px] text-[#6B7280]">Jika dikosongkan, rubrik tingkat bab di tab 6 yang berlaku.</p>
+          </div>
+        </details>
+      </div>`;
+    }
+
+    function addRubrikPertemuan(idx) {
+      const pt = getDraft().modulAjar.pertemuanList[idx];
+      if (!pt) return;
+      pt.rubrik.push({ id: 'rp_' + Date.now() + '_' + pt.rubrik.length, kriteria: '', skor1: '', skor2: '', skor3: '', skor4: '' });
+      persistState();
+      renderActiveTab();
+    }
+    function deleteRubrikPertemuan(idx, ri) {
+      const pt = getDraft().modulAjar.pertemuanList[idx];
+      if (!pt || !pt.rubrik[ri]) return;
+      pt.rubrik.splice(ri, 1);
+      persistState();
+      renderActiveTab();
+    }
+
+    function openPertemuanEditor(i) {
+      activePertemuanIdx = i;
+      setActiveTab('modulajar');
+    }
+
+    function renderPertemuanPenilaianSummary(d) {
+      const m = d.modulAjar;
+      if (m.modePertemuan !== 'multi' || !m.pertemuanList.length) return '';
+      const mark = function(on) { return on ? '<span class="text-emerald-600">✓</span>' : '<span class="text-zinc-300">–</span>'; };
+      const rows = m.pertemuanList.map(function(pt, i) {
+        const L = pt.lkpd || {};
+        const lk = !!(L.judul || L.tujuan || L.petunjuk || L.pemantik || L.langkahKegiatan || L.pertanyaanRefleksi);
+        return '<tr class="border-t border-[#E5E7EB]">' +
+          '<td class="p-2 whitespace-nowrap font-medium">P' + (i + 1) + '</td>' +
+          '<td class="p-2 min-w-[140px]">' + escapeHtml(pt.judul || '(belum diberi judul)') + '</td>' +
+          '<td class="p-2 text-center">' + mark(!!pt.media) + '</td>' +
+          '<td class="p-2 text-center">' + mark(lk) + '</td>' +
+          '<td class="p-2 text-center">' + mark(!!pt.asesmenPertemuan) + '</td>' +
+          '<td class="p-2 text-center">' + (pt.rubrik.length ? pt.rubrik.length : mark(false)) + '</td>' +
+          '<td class="p-2 text-right"><button onclick="openPertemuanEditor(' + i + ')" class="text-[11px] font-medium text-[#374151] underline underline-offset-2 hover:text-[#111827]">Buka</button></td>' +
+        '</tr>';
+      }).join('');
+      return '<div class="' + CARD_CLS + ' space-y-3">' +
+        '<div class="flex flex-wrap items-start justify-between gap-3">' +
+          '<div class="min-w-0"><h3 class="text-sm font-semibold text-[#111827]">Media, LKPD &amp; Penilaian per Pertemuan</h3>' +
+          '<p class="text-xs text-[#6B7280] mt-1">Diisi di tab Modul Ajar pada tiap pertemuan. Bagian A–C di bawah adalah LKPD, asesmen, dan rubrik tingkat bab; rubrik bab dipakai oleh pertemuan yang belum punya rubrik sendiri.</p></div>' +
+          '<button onclick="aiGeneratePenilaianSemua()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Lengkapi semua pertemuan (AI)</button>' +
+        '</div>' +
+        '<div class="overflow-x-auto"><table class="w-full text-left text-xs">' +
+          '<thead><tr class="text-[#6B7280]"><th class="p-2 font-medium">#</th><th class="p-2 font-medium">Sub-topik</th><th class="p-2 font-medium text-center">Media</th><th class="p-2 font-medium text-center">LKPD</th><th class="p-2 font-medium text-center">Formatif</th><th class="p-2 font-medium text-center">Rubrik</th><th class="p-2"></th></tr></thead>' +
+          '<tbody>' + rows + '</tbody></table></div>' +
+      '</div>';
+    }
+
+    function buildPerPertemuanLkpdHTML(m, nl2br) {
+      let html = '';
+      const list = m.pertemuanList || [];
+      const hasL = function(L) { return !!(L && (L.judul || L.tujuan || L.petunjuk || L.pemantik || L.langkahKegiatan || L.pertanyaanRefleksi)); };
+      if (list.some(function(pt) { return hasL(pt.lkpd); })) {
+        html += '<div class="doc-subsection-title">D. LKPD per Pertemuan</div>';
+        list.forEach(function(pt, i) {
+          if (!hasL(pt.lkpd)) return;
+          const L = pt.lkpd;
+          html += '<table class="doc-table">' +
+            '<tr><td style="width:28%;"><strong>LKPD Pertemuan ke-' + (i + 1) + '</strong></td><td><strong>' + escapeHtml(L.judul || pt.judul || '-') + '</strong></td></tr>' +
+            '<tr><td><strong>Tujuan</strong></td><td>' + nl2br(L.tujuan) + '</td></tr>' +
+            '<tr><td><strong>Petunjuk Kerja</strong></td><td>' + nl2br(L.petunjuk) + '</td></tr>' +
+            '<tr><td><strong>Pertanyaan Pemantik</strong></td><td>' + nl2br(L.pemantik) + '</td></tr>' +
+            '<tr><td><strong>Langkah Aktivitas</strong></td><td>' + nl2br(L.langkahKegiatan) + '</td></tr>' +
+            '<tr><td><strong>Pertanyaan Refleksi</strong></td><td>' + nl2br(L.pertanyaanRefleksi) + '</td></tr>' +
+          '</table>';
+        });
+      }
+      if (list.some(function(pt) { return (pt.rubrik || []).length > 0; })) {
+        html += '<div class="doc-subsection-title">E. Rubrik Penilaian per Pertemuan (Skor 1–4)</div>';
+        list.forEach(function(pt, i) {
+          if (!(pt.rubrik || []).length) return;
+          html += '<table class="doc-table"><thead><tr><th style="width:20%;">Pertemuan ke-' + (i + 1) + ': Aspek</th><th>Skor 1</th><th>Skor 2</th><th>Skor 3</th><th>Skor 4</th></tr></thead><tbody>' +
+            pt.rubrik.map(function(r) { return '<tr><td><strong>' + escapeHtml(r.kriteria) + '</strong></td><td>' + nl2br(r.skor1) + '</td><td>' + nl2br(r.skor2) + '</td><td>' + nl2br(r.skor3) + '</td><td>' + nl2br(r.skor4) + '</td></tr>'; }).join('') +
+            '</tbody></table>';
+        });
+      }
+      return html;
+    }
+
+    const PENILAIAN_SCHEMA = '{ "media": "string (daftar bernomor, media/sumber belajar yang mudah didapat di sekolah)", ' +
+      '"lkpd": { "judul": "string", "tujuan": "string", "petunjuk": "string", "pemantik": "string", "langkahKegiatan": "string (bernomor)", "pertanyaanRefleksi": "string (bernomor)" }, ' +
+      '"asesmenFormatif": "string (teknik dan instrumen singkat untuk pertemuan ini)", ' +
+      '"rubrik": [{ "kriteria": "string", "skor1": "string", "skor2": "string", "skor3": "string", "skor4": "string" }] }';
+
+    function pertemuanKonteks(d, pt, i) {
+      const cut = function(x) { return String(x || '').replace(/\s+/g, ' ').slice(0, 300); };
+      const tp = (pt.tpIds || []).map(function(id) {
+        const t = d.tpList.find(function(x) { return x.id === id; });
+        return t ? (t.kode + ': ' + t.rumusan) : '';
+      }).filter(Boolean).join('; ');
+      return 'Pertemuan ' + (i + 1) + (pt.judul ? ' (' + pt.judul + ')' : '') + '. Tujuan: ' + (pt.tujuan || '-') + '. TP: ' + (tp || '-') +
+        '. Kegiatan inti - Memahami: ' + cut(pt.intiMemahami) + ' | Mengaplikasi: ' + cut(pt.intiMengaplikasi) + ' | Merefleksi: ' + cut(pt.intiMerefleksi) + '.';
+    }
+
+    function applyAiPenilaianPertemuan(target, res) {
+      if (!res || typeof res !== 'object') return;
+      if (typeof res.media === 'string' && res.media.trim()) target.media = res.media;
+      if (typeof res.asesmenFormatif === 'string' && res.asesmenFormatif.trim()) target.asesmenPertemuan = res.asesmenFormatif;
+      if (res.lkpd && typeof res.lkpd === 'object') {
+        ['judul', 'tujuan', 'petunjuk', 'pemantik', 'langkahKegiatan', 'pertanyaanRefleksi'].forEach(function(k) {
+          if (typeof res.lkpd[k] === 'string' && res.lkpd[k].trim()) target.lkpd[k] = res.lkpd[k];
+        });
+      }
+      if (Array.isArray(res.rubrik) && res.rubrik.length) {
+        target.rubrik = res.rubrik.slice(0, 4).map(function(r, i) {
+          return { id: 'rp_' + Date.now() + '_' + i, kriteria: String(r.kriteria || ''), skor1: String(r.skor1 || ''), skor2: String(r.skor2 || ''), skor3: String(r.skor3 || ''), skor4: String(r.skor4 || '') };
+        });
+      }
+    }
+
+    const PENILAIAN_ATURAN = 'Aturan: (1) Media hemat dan realistis untuk sekolah SMP di daerah (tidak wajib internet). (2) LKPD dikerjakan siswa pada fase Mengaplikasi, singkat, bernomor, dan sejalan dengan kegiatan pertemuan. (3) Asesmen formatif spesifik untuk pertemuan ini. (4) Rubrik 2-3 aspek otentik skor 1-4 yang mengukur tujuan pertemuan; deskripsi tiap skor berjenjang dan dapat diamati. (5) Tulis ringkas.';
+
+    async function aiGeneratePenilaianPertemuan(idx) {
+      const d = getDraft();
+      const pt = d.modulAjar.pertemuanList[idx];
+      if (!pt) return;
+      if (!pertemuanHasContent(pt)) { showToast('Isi dulu judul/kegiatan pertemuan ini agar AI punya konteks.', 'error'); return; }
+      const prompt = 'Rancang media, LKPD, asesmen formatif, dan rubrik untuk satu pertemuan Pembelajaran Mendalam. Konteks bab: ' + babContextText(d) + '. ' +
+        pertemuanKonteks(d, pt, idx) + '\n' + PENILAIAN_ATURAN + '\nKembalikan JSON persis: ' + PENILAIAN_SCHEMA;
+      try {
+        const res = await callGeminiJSON(prompt, 'AI Gemini sedang menyusun media, LKPD & penilaian Pertemuan ' + (idx + 1) + '...');
+        stageAi('Media, LKPD & penilaian P' + (idx + 1), function(w) {
+          const live = w.modulAjar.pertemuanList[idx];
+          if (live) applyAiPenilaianPertemuan(live, res);
+        });
+      } catch (err) {
+        handleAiErrorToast(err);
+      }
+    }
+
+    async function aiGeneratePenilaianSemua() {
+      const d = getDraft();
+      const list = d.modulAjar.pertemuanList;
+      const targets = list.map(function(pt, i) { return i; }).filter(function(i) { return pertemuanHasContent(list[i]); });
+      if (!targets.length) { showToast('Isi dulu pertemuan di tab Modul Ajar agar AI punya konteks.', 'error'); return; }
+      const results = {};
+      const BATCH = 3;
+      try {
+        for (let b = 0; b < targets.length; b += BATCH) {
+          const part = targets.slice(b, b + BATCH);
+          const ctx = part.map(function(i) { return pertemuanKonteks(d, list[i], i); }).join('\n');
+          const prompt = 'Rancang media, LKPD, asesmen formatif, dan rubrik untuk beberapa pertemuan dalam satu bab Pembelajaran Mendalam. Konteks bab: ' + babContextText(d) + '.\n' + ctx + '\n' + PENILAIAN_ATURAN +
+            '\nKembalikan JSON persis: { "pertemuan": [ { "nomor": 1, ... } ] } dengan "nomor" = nomor pertemuan di atas dan isi lainnya mengikuti bentuk: ' + PENILAIAN_SCHEMA;
+          const res = await callGeminiJSON(prompt, 'AI Gemini menyusun media, LKPD & penilaian (' + Math.min(b + BATCH, targets.length) + ' dari ' + targets.length + ' pertemuan)...');
+          (res && Array.isArray(res.pertemuan) ? res.pertemuan : []).forEach(function(item, k) {
+            const n = parseInt(item && item.nomor, 10);
+            const i = part.includes(n - 1) ? n - 1 : part[k];
+            if (i !== undefined) results[i] = item;
+          });
+        }
+        if (!Object.keys(results).length) throw new Error('EMPTY_RESPONSE');
+        stageAi('Media, LKPD & penilaian (' + Object.keys(results).length + ' pertemuan)', function(w) {
+          Object.keys(results).forEach(function(i) {
+            const live = w.modulAjar.pertemuanList[i];
+            if (live) applyAiPenilaianPertemuan(live, results[i]);
+          });
+        });
+      } catch (err) {
+        handleAiErrorToast(err);
+      }
+    }
+
+    async function aiGeneratePertemuan(idx) {
+      const d = getDraft();
+      const m = d.modulAjar;
+      const pt = m.pertemuanList[idx];
+      if (!pt) return;
+      const total = m.pertemuanList.length;
+      const lain = m.pertemuanList.map(function(x, i) {
+        return 'Pertemuan ' + (i + 1) + ': ' + (x.judul || '(belum diisi)');
+      }).join('; ');
+      const prompt = 'Rancang Pengalaman Belajar Pembelajaran Mendalam (Deep Learning) untuk Pertemuan ke-' + (idx + 1) + ' dari ' + total + ' pertemuan dalam satu bab. Konteks: ' + babContextText(d) +
+        '. Alokasi pertemuan ini: ' + (pt.alokasi || m.alokasiPerPertemuan || '2 JP (2 x 40 menit)') + '.\n' +
+        'Urutan pertemuan dalam bab: ' + lain + '.\n' +
+        (pt.judul ? 'Sub-topik pertemuan ini: "' + pt.judul + '". ' : 'Tentukan sub-topik yang logis untuk pertemuan ini. ') +
+        'Isi "tpKode" dengan kode TP (sesuai daftar TP bab) yang dicapai pertemuan ini. Pastikan kegiatan berkesinambungan dengan pertemuan sebelum dan sesudahnya, tidak mengulang kegiatan yang sama, dan total menit sesuai alokasi. Tulis kegiatan ringkas dan bernomor. ' +
+        'Isi prinsip hanya dari: "Berkesadaran (Mindful)", "Bermakna (Meaningful)", "Menggembirakan (Joyful)".\n' +
+        'Kembalikan JSON persis: ' + pertemuanJsonSchema();
+      try {
+        const res = await callGeminiJSON(prompt, 'AI Gemini sedang menyusun Pertemuan ' + (idx + 1) + '...');
+        stageAi('Pertemuan ' + (idx + 1), function(w) {
+          const live = w.modulAjar.pertemuanList[idx];
+          if (!live) return;
+          applyAiPertemuan(live, res, w.tpList);
+        });
+      } catch (err) {
+        handleAiErrorToast(err);
+      }
+    }
+
+    // ---------------- KESELARASAN PERANGKAT & VALIDASI WAKTU ----------------
+    const FASE_MENIT_FIELDS = ['menitAwal', 'menitMemahami', 'menitMengaplikasi', 'menitMerefleksi', 'menitPenutup'];
+
+    function parseMenitText(str) {
+      const t = String(str || '');
+      const mm = t.match(/(\d+(?:[.,]\d+)?)/);
+      if (!mm) return 0;
+      let v = parseFloat(mm[1].replace(',', '.'));
+      if (/jam/i.test(t)) v *= 60;
+      return Math.round(v);
+    }
+
+    function parseAlokasi(str) {
+      const t = String(str || '');
+      const jpM = t.match(/(\d+)\s*JP/i);
+      const perM = t.match(/[x×]\s*(\d+)\s*menit/i);
+      const jp = jpM ? parseInt(jpM[1], 10) : 0;
+      const perJp = perM ? parseInt(perM[1], 10) : 40;
+      return { jp: jp, perJp: perJp, menit: jp * perJp };
+    }
+
+    function sumMenit(obj) {
+      return FASE_MENIT_FIELDS.reduce(function(s, k) { return s + parseMenitText(obj[k]); }, 0);
+    }
+
+    function getTimeContext(d) {
+      const m = d.modulAjar;
+      if (m.modePertemuan === 'multi') {
+        const idx = getActivePertemuanIdx(m);
+        const obj = m.pertemuanList[idx];
+        return obj ? { obj: obj, idx: idx, alokasi: obj.alokasi, label: 'alokasi pertemuan' } : null;
+      }
+      return { obj: m, idx: -1, alokasi: d.identitas.alokasiWaktu, label: 'alokasi di Identitas' };
+    }
+
+    function buildTimeBadgeHTML(d) {
+      const ctx = getTimeContext(d);
+      if (!ctx) return '';
+      const total = sumMenit(ctx.obj);
+      const a = parseAlokasi(ctx.alokasi);
+      let cls, icon, txt, btn = '';
+      if (!a.menit) {
+        cls = 'bg-zinc-50 border-zinc-200 text-zinc-600'; icon = 'clock';
+        txt = 'Total ' + total + ' menit. Alokasi belum terbaca, tulis seperti "2 JP (2 x 40 menit)" agar bisa diperiksa.';
+      } else if (total === a.menit) {
+        cls = 'bg-emerald-50 border-emerald-200 text-emerald-800'; icon = 'check-circle-2';
+        txt = 'Total ' + total + ' dari ' + a.menit + ' menit (' + a.jp + ' JP): sesuai ' + ctx.label + '.';
+      } else {
+        const diff = total - a.menit;
+        cls = 'bg-amber-50 border-amber-200 text-amber-800'; icon = 'alert-triangle';
+        txt = 'Total ' + total + ' dari ' + a.menit + ' menit (' + a.jp + ' JP): ' + (diff < 0 ? 'kurang ' + (-diff) : 'lebih ' + diff) + ' menit.';
+        btn = '<button type="button" onclick="autoFitMenit(' + ctx.idx + ')" class="ml-auto shrink-0 px-2.5 py-1 rounded-md bg-white border border-amber-300 hover:bg-amber-100 text-[11px] font-medium text-amber-900 transition">Sesuaikan otomatis</button>';
+      }
+      return '<div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg border text-xs ' + cls + '"><i data-lucide="' + icon + '" class="w-3.5 h-3.5 shrink-0"></i><span>' + txt + '</span>' + btn + '</div>';
+    }
+
+    function buildBabStripHTML(d) {
+      const m = d.modulAjar;
+      const sumJp = m.pertemuanList.reduce(function(s, p) { return s + parseAlokasi(p.alokasi).jp; }, 0);
+      const babJp = parseAlokasi(d.identitas.alokasiWaktu).jp;
+      const protaJp = (d.tpList || []).reduce(function(s, t) { return s + (Number(t.jp) || 0); }, 0);
+      const pill = function(label, val, ref) {
+        let cls = 'bg-zinc-50 border-zinc-200 text-zinc-600', mark = '';
+        if (ref) {
+          if (val === ref.v) { cls = 'bg-emerald-50 border-emerald-200 text-emerald-800'; mark = ' ✓'; }
+          else { cls = 'bg-amber-50 border-amber-200 text-amber-800'; mark = ' (selisih ' + Math.abs(val - ref.v) + ' JP)'; }
+        }
+        return '<div class="px-3 py-2 rounded-lg border text-xs ' + cls + '"><div class="text-[11px] opacity-80">' + label + '</div><div class="font-semibold">' + val + ' JP' + mark + '</div></div>';
+      };
+      return '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+        pill('Total JP seluruh pertemuan', sumJp, null) +
+        pill('Alokasi bab (tab Identitas)', babJp, babJp ? { v: sumJp } : null) +
+        pill('Total JP pada TP (Prota)', protaJp, protaJp ? { v: sumJp } : null) +
+      '</div>';
+    }
+
+    function refreshTimeBadge() {
+      const d = getDraft();
+      const el = document.getElementById('time-badge');
+      if (el) el.innerHTML = buildTimeBadgeHTML(d);
+      const strip = document.getElementById('bab-strip');
+      if (strip) strip.innerHTML = buildBabStripHTML(d);
+      refreshIcons();
+    }
+
+    function autoFitMenit(idx) {
+      const d = getDraft();
+      const m = d.modulAjar;
+      const obj = idx < 0 ? m : m.pertemuanList[idx];
+      if (!obj) return;
+      const target = parseAlokasi(idx < 0 ? d.identitas.alokasiWaktu : obj.alokasi).menit;
+      if (!target) { showToast('Alokasi waktu belum terbaca. Tulis seperti "2 JP (2 x 40 menit)".', 'error'); return; }
+      let cur = FASE_MENIT_FIELDS.map(function(k) { return parseMenitText(obj[k]); });
+      let sum = cur.reduce(function(a, b) { return a + b; }, 0);
+      if (sum === 0) { cur = [10, 20, 25, 15, 10]; sum = 80; }
+      const step = target % 5 === 0 ? 5 : 1;
+      const nv = cur.map(function(v) { return Math.max(step, Math.round(v * target / sum / step) * step); });
+      const diff = target - nv.reduce(function(a, b) { return a + b; }, 0);
+      const imax = nv.indexOf(Math.max.apply(null, nv));
+      nv[imax] = Math.max(step, nv[imax] + diff);
+      FASE_MENIT_FIELDS.forEach(function(k, i) { obj[k] = nv[i] + ' Menit'; });
+      persistState();
+      renderActiveTab();
+      showToast('Menit tiap tahap disesuaikan menjadi ' + target + ' menit.');
+    }
+
+    function renderTpLinkChips(kind, idx, selected, compact) {
+      const d = getDraft();
+      const tps = d.tpList || [];
+      const sel = Array.isArray(selected) ? selected : [];
+      if (!tps.length) {
+        return '<p class="text-[11px] text-[#9CA3AF] mt-1">Belum ada TP. Isi dulu di tab CP, TP &amp; ATP.</p>';
+      }
+      const hint = kind === 'single' ? 'Kosong = modul mencakup semua TP'
+        : (kind === 'pertemuan' ? 'Pilih TP yang dicapai pada pertemuan ini' : 'Kosong = berlaku untuk semua TP');
+      const chips = tps.map(function(tp) {
+        const on = sel.includes(tp.id);
+        return '<button type="button" onclick="toggleTpLink(\'' + kind + '\', ' + idx + ', \'' + tp.id + '\')" title="' + escapeHtml(String(tp.rumusan || '').slice(0, 140)) + '" class="px-2 py-0.5 rounded-md text-[11px] font-medium border transition ' +
+          (on ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]' : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-zinc-50') + '">' + (on ? '✓ ' : '') + escapeHtml(tp.kode || 'TP') + '</button>';
+      }).join('');
+      return '<div class="' + (compact ? 'mt-1.5' : '') + '" title="' + hint + '">' +
+        '<div class="text-[11px] text-[#6B7280] mb-1">' + (compact ? 'Tautan TP:' : 'Tujuan Pembelajaran (TP) yang dicapai · <span class="text-[#9CA3AF]">' + hint + '</span>') + '</div>' +
+        '<div class="flex flex-wrap gap-1">' + chips + '</div></div>';
+    }
+
+    function toggleTpLink(kind, idx, tpId) {
+      const d = getDraft();
+      const obj = kind === 'single' ? d.modulAjar
+        : kind === 'pertemuan' ? d.modulAjar.pertemuanList[idx]
+        : kind === 'kktp' ? d.kktp.kriteria[idx]
+        : d.rubrik[idx];
+      if (!obj) return;
+      const cur = Array.isArray(obj.tpIds) ? obj.tpIds : [];
+      obj.tpIds = cur.includes(tpId) ? cur.filter(function(x) { return x !== tpId; }) : cur.concat([tpId]);
+      persistState();
+      renderActiveTab();
+    }
+
+    function renderTpLinkSingle() {
+      const d = getDraft();
+      return '<div class="' + CARD_CLS + ' space-y-3">' +
+        '<h3 class="text-sm font-semibold text-[#111827]">Keterkaitan &amp; Waktu</h3>' +
+        renderTpLinkChips('single', 0, d.modulAjar.tpIds) +
+        '<div id="time-badge">' + buildTimeBadgeHTML(d) + '</div>' +
+      '</div>';
+    }
+
+    function computeAlignment(d) {
+      const m = d.modulAjar;
+      const multi = m.modePertemuan === 'multi';
+      const tps = d.tpList || [];
+      const kr = d.kktp.kriteria || [];
+      const rb = d.rubrik || [];
+      const W = [];
+      const add = function(lvl, text) { W.push({ lvl: lvl, text: text }); };
+      const covers = function(arr, tp) {
+        return arr.filter(function(x) { return !x.tpIds || x.tpIds.length === 0 || x.tpIds.includes(tp.id); }).length;
+      };
+
+      if (!tps.length) add('error', 'Belum ada Tujuan Pembelajaran (TP). Isi di tab CP, TP & ATP.');
+
+      // JP pertemuan yang dibagi rata ke TP yang ditautkan
+      const jpByTp = {};
+      if (multi) {
+        m.pertemuanList.forEach(function(pt, i) {
+          const jp = parseAlokasi(pt.alokasi).jp;
+          if (!pt.tpIds.length) {
+            add('warn', 'Pertemuan ' + (i + 1) + ' belum dikaitkan dengan TP mana pun.');
+          } else {
+            pt.tpIds.forEach(function(id) { jpByTp[id] = (jpByTp[id] || 0) + jp / pt.tpIds.length; });
+          }
+          const a = parseAlokasi(pt.alokasi);
+          const tot = sumMenit(pt);
+          if (a.menit && tot !== a.menit) add('warn', 'Pertemuan ' + (i + 1) + ': total menit tahapan ' + tot + ', alokasi ' + a.menit + ' menit.');
+        });
+      } else {
+        const a = parseAlokasi(d.identitas.alokasiWaktu);
+        const tot = sumMenit(m);
+        if (a.menit && tot !== a.menit) add('warn', 'Modul Ajar: total menit tahapan ' + tot + ', alokasi di Identitas ' + a.menit + ' menit.');
+      }
+
+      const rows = tps.map(function(tp) {
+        const pts = multi
+          ? m.pertemuanList.map(function(p, i) { return p.tpIds.includes(tp.id) ? i + 1 : 0; }).filter(Boolean)
+          : ((m.tpIds.length === 0 || m.tpIds.includes(tp.id)) ? ['Modul'] : []);
+        const kk = covers(kr, tp);
+        const rr = covers(rb, tp);
+        let prosemJp = null;
+        if (d.prosemConfig && d.prosemConfig.cellMode === 'jp' && d.prosem && d.prosem[tp.id]) {
+          prosemJp = Object.keys(d.prosem[tp.id]).reduce(function(s, key) {
+            const v = d.prosem[tp.id][key];
+            return s + (v === true ? 2 : (typeof v === 'number' ? v : 0));
+          }, 0);
+        }
+        const jpP = multi && pts.length ? Math.round((jpByTp[tp.id] || 0) * 10) / 10 : null;
+        const kode = tp.kode || 'TP';
+        if (!pts.length) add('error', kode + ' belum dikaitkan ke pertemuan/modul mana pun, sehingga belum ada pengalaman belajar untuk mencapainya.');
+        if (kr.length && !kk) add('warn', kode + ' belum punya kriteria KKTP (semua kriteria tertaut ke TP lain).');
+        if (rb.length && !rr) add('warn', kode + ' belum punya rubrik penilaian (semua rubrik tertaut ke TP lain).');
+        if (jpP !== null && Number(tp.jp) && Math.abs(jpP - Number(tp.jp)) > 0.05) {
+          add('warn', 'JP ' + kode + ' di Prota ' + tp.jp + ', sedangkan pertemuan yang menautnya setara ' + jpP + ' JP.');
+        }
+        if (prosemJp !== null && prosemJp > 0 && Number(tp.jp) && prosemJp !== Number(tp.jp)) {
+          add('warn', 'Prosem: ' + kode + ' dijadwalkan ' + prosemJp + ' JP, sedangkan di Prota ' + tp.jp + ' JP.');
+        }
+        return { tp: tp, pts: pts, jpProta: Number(tp.jp) || 0, jpPert: jpP, kktp: kk, rubrik: rr, ok: pts.length > 0 && (!kr.length || kk > 0) && (!rb.length || rr > 0) };
+      });
+
+      if (!kr.length) add('warn', 'Belum ada kriteria KKTP.');
+      if (!rb.length) add('warn', 'Belum ada rubrik penilaian.');
+      if (!(d.asesmen.awal || '').trim()) add('warn', 'Asesmen awal (diagnostik) belum diisi.');
+      if (!(d.asesmen.formatif || '').trim()) add('warn', 'Asesmen formatif belum diisi.');
+      if (!(d.asesmen.sumatif || '').trim()) add('warn', 'Asesmen sumatif belum diisi.');
+
+      if (multi && m.pertemuanList.length) {
+        const sumJp = m.pertemuanList.reduce(function(s, p) { return s + parseAlokasi(p.alokasi).jp; }, 0);
+        const babJp = parseAlokasi(d.identitas.alokasiWaktu).jp;
+        const protaJp = tps.reduce(function(s, t) { return s + (Number(t.jp) || 0); }, 0);
+        if (babJp && sumJp !== babJp) add('warn', 'Total JP seluruh pertemuan (' + sumJp + ') tidak sama dengan alokasi bab di Identitas (' + babJp + ' JP).');
+        if (protaJp && sumJp !== protaJp) add('warn', 'Total JP seluruh pertemuan (' + sumJp + ') tidak sama dengan total JP TP di Prota (' + protaJp + ' JP).');
+      }
+      return { rows: rows, warnings: W };
+    }
+
+    function renderKeselarasanCard(d) {
+      const a = computeAlignment(d);
+      const nErr = a.warnings.filter(function(w) { return w.lvl === 'error'; }).length;
+      const n = a.warnings.length;
+      let badge;
+      if (n === 0) badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Selaras</span>';
+      else if (nErr) badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">' + n + ' catatan, ' + nErr + ' perlu diperbaiki</span>';
+      else badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">' + n + ' catatan</span>';
+
+      const rowsHtml = a.rows.length ? a.rows.map(function(r) {
+        const pt = r.pts.length ? r.pts.join(', ') : '<span class="text-rose-600">belum ada</span>';
+        const jp = r.jpProta + (r.jpPert !== null ? ' / ' + r.jpPert : '');
+        return '<tr class="border-t border-[#E5E7EB]">' +
+          '<td class="p-2 font-medium whitespace-nowrap">' + escapeHtml(r.tp.kode || 'TP') + '</td>' +
+          '<td class="p-2">' + pt + '</td>' +
+          '<td class="p-2 text-center whitespace-nowrap">' + jp + '</td>' +
+          '<td class="p-2 text-center">' + (r.kktp || '<span class="text-rose-600">0</span>') + '</td>' +
+          '<td class="p-2 text-center">' + (r.rubrik || '<span class="text-rose-600">0</span>') + '</td>' +
+          '<td class="p-2 text-center">' + (r.ok ? '<span class="text-emerald-600">✓</span>' : '<span class="text-amber-600">!</span>') + '</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="p-3 text-center text-[#9CA3AF]">Belum ada TP.</td></tr>';
+
+      const warnHtml = n ? '<ul class="space-y-1.5">' + a.warnings.map(function(w) {
+        const c = w.lvl === 'error' ? 'text-rose-700' : 'text-amber-700';
+        const ic = w.lvl === 'error' ? 'alert-circle' : 'alert-triangle';
+        return '<li class="flex gap-2 text-xs ' + c + '"><i data-lucide="' + ic + '" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>' + escapeHtml(w.text) + '</span></li>';
+      }).join('') + '</ul>' : '<p class="text-xs text-emerald-700">TP, pertemuan, KKTP, asesmen, rubrik, dan alokasi waktu sudah selaras.</p>';
+
+      return '<div class="' + CARD_CLS + ' no-print">' +
+        '<details ' + (n ? 'open' : '') + '>' +
+          '<summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">' +
+            '<span class="text-sm font-semibold text-[#111827]">Pemeriksa Keselarasan Perangkat</span>' + badge +
+          '</summary>' +
+          '<div class="mt-4 space-y-4">' +
+            '<p class="text-xs text-[#6B7280]">Memeriksa alur TP → pertemuan → KKTP → asesmen → rubrik, serta kecocokan JP dan menit. Tautkan TP pada tiap pertemuan, kriteria KKTP, dan rubrik; yang dikosongkan dianggap berlaku untuk semua TP.</p>' +
+            '<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[460px]">' +
+              '<thead><tr class="bg-[#FAFAFA] text-[#6B7280]"><th class="p-2 font-medium">TP</th><th class="p-2 font-medium">Pertemuan</th><th class="p-2 font-medium text-center">JP Prota / Pertemuan</th><th class="p-2 font-medium text-center">KKTP</th><th class="p-2 font-medium text-center">Rubrik</th><th class="p-2 w-8"></th></tr></thead>' +
+              '<tbody>' + rowsHtml + '</tbody></table></div>' +
+            warnHtml +
+          '</div>' +
+        '</details></div>';
+    }
+
     // ---------------- TAB 6: LKPD, ASESMEN & KOKURIKULER ----------------
     function renderTabLkpd() {
       const d = getDraft();
@@ -2887,6 +4276,8 @@
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Bantuan AI
             </button>
           </div>
+
+          ${renderPertemuanPenilaianSummary(d)}
 
           <div class="${CARD_CLS} space-y-4">
             <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">A. Lembar Kerja Peserta Didik (LKPD)</h3>
@@ -2931,7 +4322,7 @@
                 <tbody class="divide-y divide-[#E5E7EB]">
                   ${d.rubrik.map((r, idx) => `
                     <tr>
-                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'kriteria', this.value)" class="${INPUT_CLS} p-1.5 text-xs font-medium">${escapeHtml(r.kriteria)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'kriteria', this.value)" class="${INPUT_CLS} p-1.5 text-xs font-medium">${escapeHtml(r.kriteria)}</textarea>${renderTpLinkChips('rubrik', idx, r.tpIds, true)}</td>
                       <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'skor1', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(r.skor1)}</textarea></td>
                       <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'skor2', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(r.skor2)}</textarea></td>
                       <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'skor3', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(r.skor3)}</textarea></td>
@@ -2989,6 +4380,7 @@
 
       return `
         <div class="space-y-6">
+          ${renderKeselarasanCard(d)}
           <div class="${CARD_CLS} space-y-4 no-print">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -3003,7 +4395,7 @@
                   <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Unduh Word (.doc)
                 </button>
                 <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup JSON
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup JSON (draf ini)
                 </button>
               </div>
             </div>
@@ -3030,6 +4422,36 @@
       const d = getDraft();
       d.exportFilter[key] = val;
       persistState(); renderActiveTab();
+    }
+
+    function buildPengalamanBabHTML(m, nl2br, tpList) {
+      const list = m.pertemuanList || [];
+      const prinsipTxt = function(arr) { return escapeHtml((arr || []).join(', ') || '-'); };
+      let html = '<div class="doc-subsection-title">C. Pengalaman Belajar per Pertemuan (3 Fase Deep Learning)</div>';
+      html += '<table class="doc-table"><thead><tr>' +
+        '<th style="width:6%;">No</th><th style="width:26%;">Pertemuan / Sub-topik</th><th style="width:12%;">TP</th><th style="width:16%;">Alokasi Waktu</th><th>Tujuan Pembelajaran</th>' +
+        '</tr></thead><tbody>' +
+        list.map(function(pt, i) {
+          return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td><strong>Pertemuan ' + (i + 1) + '</strong><br/>' + escapeHtml(pt.judul || '-') + '</td><td>' + escapeHtml(((pt.tpIds || []).map(function(id) { const t = (tpList || []).find(function(x) { return x.id === id; }); return t ? t.kode : ''; }).filter(Boolean).join(', ')) || '-') + '</td><td>' + escapeHtml(pt.alokasi || '-') + '</td><td>' + nl2br(pt.tujuan) + '</td></tr>';
+        }).join('') +
+        '</tbody></table>';
+      list.forEach(function(pt, i) {
+        html +=
+          '<div class="doc-subsection-title">Pertemuan ke-' + (i + 1) + (pt.judul ? ': ' + escapeHtml(pt.judul) : '') + (pt.alokasi ? ' (' + escapeHtml(pt.alokasi) + ')' : '') + '</div>' +
+          '<table class="doc-table">' +
+            '<thead><tr><th style="width:22%;">Tahap &amp; Alokasi</th><th>Deskripsi Aktivitas &amp; Prinsip Pembelajaran Mendalam</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td><strong>Pendahuluan</strong><br/>(' + escapeHtml(pt.menitAwal || '-') + ')</td><td>' + nl2br(pt.kegiatanAwal) + '</td></tr>' +
+              '<tr><td><strong>Inti — Memahami</strong><br/>(' + escapeHtml(pt.menitMemahami || '-') + ')</td><td><em>Prinsip: ' + prinsipTxt(pt.intiMemahamiPrinsip) + '</em><br/>' + nl2br(pt.intiMemahami) + '</td></tr>' +
+              '<tr><td><strong>Inti — Mengaplikasi</strong><br/>(' + escapeHtml(pt.menitMengaplikasi || '-') + ')</td><td><em>Prinsip: ' + prinsipTxt(pt.intiMengaplikasiPrinsip) + '</em><br/>' + nl2br(pt.intiMengaplikasi) + '</td></tr>' +
+              '<tr><td><strong>Inti — Merefleksi</strong><br/>(' + escapeHtml(pt.menitMerefleksi || '-') + ')</td><td><em>Prinsip: ' + prinsipTxt(pt.intiMerefleksiPrinsip) + '</em><br/>' + nl2br(pt.intiMerefleksi) + '</td></tr>' +
+              '<tr><td><strong>Penutup</strong><br/>(' + escapeHtml(pt.menitPenutup || '-') + ')</td><td>' + nl2br(pt.kegiatanPenutup) + '</td></tr>' +
+              (pt.media ? '<tr><td><strong>Media &amp; Sumber Belajar</strong></td><td>' + nl2br(pt.media) + '</td></tr>' : '') +
+              (pt.asesmenPertemuan ? '<tr><td><strong>Asesmen Formatif Pertemuan</strong></td><td>' + nl2br(pt.asesmenPertemuan) + '</td></tr>' : '') +
+            '</tbody>' +
+          '</table>';
+      });
+      return html;
     }
 
     function buildOfficialDocumentHTML(d, f) {
@@ -3193,6 +4615,7 @@
               '<tr><td><strong>Lingkungan Pembelajaran</strong></td><td>' + nl2br(m.lingkungan) + '</td></tr>' +
               '<tr><td><strong>Pemanfaatan Teknologi Digital</strong></td><td>' + nl2br(m.teknologiDigital) + '</td></tr>' +
             '</table>' +
+            (m.modePertemuan === 'multi' && m.pertemuanList.length > 0 ? buildPengalamanBabHTML(m, nl2br, d.tpList) : (
             '<div class="doc-subsection-title">C. Pengalaman Belajar (3 Fase Deep Learning)</div>' +
             '<table class="doc-table">' +
               '<thead><tr><th style="width:22%;">Tahap &amp; Alokasi</th><th>Deskripsi Aktivitas &amp; Prinsip Pembelajaran Mendalam</th></tr></thead>' +
@@ -3203,7 +4626,8 @@
                 '<tr><td><strong>Inti — Merefleksi</strong><br/>(' + escapeHtml(m.menitMerefleksi || '-') + ')</td><td><em>Prinsip: ' + escapeHtml((m.intiMerefleksiPrinsip || []).join(', ') || '-') + '</em><br/>' + nl2br(m.intiMerefleksi) + '</td></tr>' +
                 '<tr><td><strong>Penutup</strong><br/>(' + escapeHtml(m.menitPenutup || '-') + ')</td><td>' + nl2br(m.kegiatanPenutup) + '</td></tr>' +
               '</tbody>' +
-            '</table>' +
+            '</table>'
+          )) +
             '<div class="doc-subsection-title">D. Refleksi Guru &amp; Murid</div>' +
             '<table class="doc-table">' +
               '<tr><td style="width:28%;"><strong>Refleksi Guru</strong></td><td>' + nl2br(m.refleksiGuru) + '</td></tr>' +
@@ -3239,6 +4663,7 @@
                   : rubrikList.map(r => '<tr><td><strong>' + escapeHtml(r.kriteria) + '</strong></td><td>' + nl2br(r.skor1) + '</td><td>' + nl2br(r.skor2) + '</td><td>' + nl2br(r.skor3) + '</td><td>' + nl2br(r.skor4) + '</td></tr>').join('')) +
               '</tbody>' +
             '</table>';
+          if (d.modulAjar.modePertemuan === 'multi') html += buildPerPertemuanLkpdHTML(d.modulAjar, nl2br);
         }
 
         if (f.kokurikuler) {
