@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiPendi — Perangkat Pembelajaran Deep Learning SMP Negeri 2 Sanggau</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            ink: '#18181B',
+            navy: '#1E3A5F',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Minimalist Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e5e7eb;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d1d5db;
+    }
+
+    /* Official A4 Document Preview Styling (Serif Resmi) */
+    .a4-paper {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Times New Roman', Times, serif;
+      line-height: 1.45;
+      font-size: 11.5pt;
+    }
+    .a4-paper h1, .a4-paper h2, .a4-paper h3, .a4-paper h4 {
+      font-family: 'Times New Roman', Times, serif;
+    }
+    .kop-border {
+      border-bottom: 3px solid #000000;
+      padding-bottom: 6px;
+      margin-bottom: 2px;
+    }
+    .kop-border-thin {
+      border-bottom: 1px solid #000000;
+      margin-bottom: 16px;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      font-size: 10.5pt;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #1f2937;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .doc-table th {
+      background-color: #f9fafb;
+      font-weight: bold;
+    }
+    .doc-section-title {
+      font-size: 12pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1f2937;
+      padding-bottom: 3px;
+      margin-top: 18px;
+      margin-bottom: 10px;
+      color: #000000;
+    }
+    .doc-subsection-title {
+      font-size: 11.5pt;
+      font-weight: bold;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    /* Print Media Rules */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm 15mm 15mm 18mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area-wrapper {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .a4-paper {
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .doc-table th {
+        background-color: #f3f4f6 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased selection:bg-zinc-200 selection:text-zinc-900">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-zinc-900/20 backdrop-blur-[1px] z-40 hidden lg:hidden no-print"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ==================== SIDEBAR MINIMALIS ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-68 lg:w-64 bg-[#FAFAFA] border-r border-[#E5E7EB] text-[#111827] flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 no-print">
+      <!-- Brand Header -->
+      <div class="px-4 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-2 bg-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="triggerLogoUpload()" title="Klik untuk unggah Logo Resmi SMPN 2 Sanggau" class="relative group w-10 h-10 rounded-lg bg-white border border-[#E5E7EB] hover:border-zinc-400 flex items-center justify-center shrink-0 overflow-hidden transition p-0.5">
+            <div id="sidebar-logo-slot" class="w-full h-full flex items-center justify-center"></div>
+            <span class="absolute inset-0 bg-zinc-900/75 opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-[8px] font-medium text-white text-center leading-tight px-0.5">Ubah</span>
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-semibold text-[15px] tracking-tight text-[#111827] leading-tight">SiPendi</h1>
+            <p class="text-[11px] text-[#6B7280] leading-snug truncate">SMP Negeri 2 Sanggau</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <input type="file" id="global-logo-input" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="handleLogoUpload(event)" class="hidden" />
+
+      <!-- Multi-Draft Selector -->
+      <div class="px-4 py-3 border-b border-[#E5E7EB]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-medium text-[#6B7280]">Draf Aktif</span>
+          <button onclick="openDraftModal()" class="text-[11px] text-[#1E3A5F] hover:underline font-medium flex items-center gap-1">
+            Kelola (<span id="draft-count-badge">1</span>)
+          </button>
+        </div>
+        <select id="draft-selector" onchange="switchDraft(this.value)" class="w-full bg-white border border-[#E5E7EB] text-xs text-[#111827] rounded-lg px-2.5 py-2 focus:outline-none focus:border-zinc-400 transition">
+        </select>
+        <div class="grid grid-cols-2 gap-1.5 mt-2">
+          <button onclick="createNewDraft()" class="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-[11px] font-medium transition">
+            <i data-lucide="plus" class="w-3 h-3"></i> Draf Baru
+          </button>
+          <button onclick="confirmDeleteActiveDraft()" class="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[#6B7280] text-[11px] font-medium transition">
+            <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus Draf
+          </button>
+        </div>
+      </div>
+
+      <!-- 7-Step Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-0.5" id="sidebar-nav">
+        <button onclick="setActiveTab('identitas')" data-tab="identitas" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition text-left">
+          <i data-lucide="school" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+          <span class="truncate">1. Identitas & Sekolah</span>
+        </button>
+        <button onclick="setActiveTab('kopsurat')" data-tab="kopsurat" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition text-left">
+          <i data-lucide="image" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+          <span class="truncate">2. Kop Surat</span>
+        </button>
+        <button onclick="setActiveTab('cptpatp')" data-tab="cptpatp" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition text-left">
+          <i data-lucide="target" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+          <span class="truncate">3. CP, TP & ATP</span>
+        </button>
+        <button onclick="setActiveTab('protaprosem')" data-tab="protaprosem" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition text-left">
+          <i data-lucide="calendar-range" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+          <span class="truncate">4. Prota, Prosem & KKTP</span>
+        </button>
+        <button onclick="setActiveTab('modulajar')" data-tab="modulajar" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition text-left">
+          <i data-lucide="book-open" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+          <span class="truncate">5. Modul Ajar Deep Learning</span>
+        </button>
+        <button onclick="setActiveTab('lkpd')" data-tab="lkpd" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition text-left">
+          <i data-lucide="clipboard-check" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+          <span class="truncate">6. LKPD, Asesmen & Kokurikuler</span>
+        </button>
+        <button onclick="setActiveTab('pratinjau')" data-tab="pratinjau" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition text-left">
+          <i data-lucide="printer" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+          <span class="truncate">7. Pratinjau A4 & Ekspor</span>
+        </button>
+      </nav>
+
+      <!-- Progress & Utility Footer -->
+      <div class="p-4 border-t border-[#E5E7EB] space-y-3 bg-white">
+        <div>
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="text-[#6B7280]">Kelengkapan</span>
+            <span id="completeness-text" class="font-semibold text-[#111827]">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+            <div id="completeness-bar" class="h-full bg-[#18181B] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportJSON()" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-[11px] font-medium transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 stroke-[1.75]"></i> Backup
+          </button>
+          <label class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-[11px] font-medium transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 stroke-[1.75]"></i> Impor
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#FAFAFA]">
+      <!-- Slim Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB] px-4 sm:px-8 h-14 flex items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-1.5 rounded-lg border border-[#E5E7EB] hover:bg-zinc-50 text-zinc-700">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0 flex items-center gap-3">
+            <h2 id="header-tab-title" class="text-sm sm:text-[15px] font-semibold text-[#111827] truncate">1. Identitas & Pengaturan</h2>
+            <span id="autosave-status" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#6B7280] border-l border-[#E5E7EB] pl-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan otomatis
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openPresetModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+            <i data-lucide="book-marked" class="w-3.5 h-3.5 stroke-[1.75] text-[#6B7280]"></i>
+            <span class="hidden sm:inline">Contoh SMP</span>
+          </button>
+          <button onclick="setActiveTab('pratinjau')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 stroke-[1.75]"></i>
+            <span>Pratinjau A4</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Minimalist AI Loading Bar -->
+      <div id="ai-loading-banner" class="hidden bg-[#18181B] text-white px-4 py-2 text-xs font-medium flex items-center justify-center gap-2.5 no-print">
+        <svg class="animate-spin h-3.5 w-3.5 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span id="ai-loading-text">Asisten AI Gemini sedang menyusun perangkat pembelajaran...</span>
+      </div>
+
+      <!-- Main Content Container -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-10 max-w-5xl w-full mx-auto">
+        <!-- Dynamic Tab Content Rendered Here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS & TOASTS ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none no-print"></div>
+
+  <!-- Preset Modal -->
+  <div id="preset-modal" class="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-[1px] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl border border-[#E5E7EB] max-w-xl w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-sm text-[#111827]">Muat Contoh Perangkat SMP (Fase D)</h3>
+          <p class="text-xs text-[#6B7280] mt-0.5">Pilih salah satu preset lengkap dengan kop SMP Negeri 2 Sanggau.</p>
+        </div>
+        <button onclick="closeModal('preset-modal')" class="p-1 rounded-lg hover:bg-zinc-100 text-zinc-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-2.5 max-h-[70vh] overflow-y-auto">
+        <div onclick="loadPreset('ipa8')" class="cursor-pointer p-4 rounded-xl border border-[#E5E7EB] hover:border-zinc-400 hover:bg-[#FAFAFA] transition">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[#111827] text-[11px] font-medium mb-1">IPA • Kelas VIII • Fase D</span>
+              <h4 class="font-semibold text-sm text-[#111827]">Sistem Pencernaan & Nutrisi Sehat</h4>
+              <p class="text-xs text-[#6B7280] mt-1">Lengkap dengan CP/TP/ATP, Prota/Prosem, KKTP 4 tingkat, Modul Ajar Deep Learning, LKPD, Rubrik & Kokurikuler.</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0 mt-1"></i>
+          </div>
+        </div>
+
+        <div onclick="loadPreset('mtk7')" class="cursor-pointer p-4 rounded-xl border border-[#E5E7EB] hover:border-zinc-400 hover:bg-[#FAFAFA] transition">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[#111827] text-[11px] font-medium mb-1">Matematika • Kelas VII • Fase D</span>
+              <h4 class="font-semibold text-sm text-[#111827]">Aritmetika Sosial & Literasi Finansial</h4>
+              <p class="text-xs text-[#6B7280] mt-1">Simulasi proyek bazar wirausaha siswa (modal, harga jual, diskon, pajak, untung/rugi).</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0 mt-1"></i>
+          </div>
+        </div>
+
+        <div onclick="loadPreset('bindo9')" class="cursor-pointer p-4 rounded-xl border border-[#E5E7EB] hover:border-zinc-400 hover:bg-[#FAFAFA] transition">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[#111827] text-[11px] font-medium mb-1">Bahasa Indonesia • Kelas IX • Fase D</span>
+              <h4 class="font-semibold text-sm text-[#111827]">Teks Diskusi & Literasi Digital</h4>
+              <p class="text-xs text-[#6B7280] mt-1">Analisis pro-kontra gawai & media sosial di SMP, forum diskusi santun, LKPD & rubrik.</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0 mt-1"></i>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-[#FAFAFA] border-t border-[#E5E7EB] flex justify-end">
+        <button onclick="closeModal('preset-modal')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7280] hover:bg-zinc-200/70 transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Draft Management Modal -->
+  <div id="draft-modal" class="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-[1px] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl border border-[#E5E7EB] max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
+        <h3 class="font-semibold text-sm text-[#111827]">Kelola Draf Perangkat</h3>
+        <button onclick="closeModal('draft-modal')" class="p-1 rounded-lg hover:bg-zinc-100 text-zinc-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5">
+        <button onclick="createNewDraft()" class="w-full mb-4 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Buat Draf Perangkat Baru
+        </button>
+        <div id="draft-list-container" class="space-y-2 max-h-72 overflow-y-auto"></div>
+      </div>
+      <div class="px-5 py-3 bg-[#FAFAFA] border-t border-[#E5E7EB] flex justify-end">
+        <button onclick="closeModal('draft-modal')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7280] hover:bg-zinc-200/70 transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-[1px] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl border border-[#E5E7EB] max-w-sm w-full p-5">
+      <h3 id="confirm-title" class="font-semibold text-[#111827] text-sm mb-2">Konfirmasi</h3>
+      <p id="confirm-message" class="text-xs text-[#6B7280] mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('confirm-modal')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7280] border border-[#E5E7EB] hover:bg-zinc-50 transition">Batal</button>
+        <button id="confirm-ok-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 transition">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & LOGO / KOP SURAT SMP NEGERI 2 SANGGAU
+    // =========================================================================
+    const STORAGE_KEY = 'sipendi_smpn2sanggau_dl_v1';
+    const LOGO_STORAGE_KEY = 'sipendi_smpn2sanggau_custom_logo';
+    const KOP_STORAGE_KEY = 'sipendi_smpn2sanggau_custom_kop';
+    const KOP_CONFIG_KEY = 'sipendi_smpn2sanggau_kop_config';
+    const GEMINI_API_KEY = ""; // Runtime-provided API Key
+
+    // Emblem Vektor SVG Minimalis Elegan SMP NEGERI 2 SANGGAU (Perisai Segilima Biru Dongker - Emas)
+    const DEFAULT_SMPN2_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="100%" height="100%">
+      <defs>
+        <path id="topArc" d="M 32,68 A 74,74 0 0,1 168,68" />
+      </defs>
+      <path d="M100 10 L182 38 L170 138 C164 174 135 198 100 210 C65 198 36 174 30 138 L18 38 Z" fill="#1E3A5F" stroke="#C8A24A" stroke-width="5"/>
+      <path d="M100 18 L173 43 L162 136 C157 168 131 190 100 200 C69 190 43 168 38 136 L27 43 Z" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.5"/>
+      <polygon points="100,26 103.5,36 114,36 105.5,42 108.5,52 100,46 91.5,52 94.5,42 86,36 96.5,36" fill="#E5C158"/>
+      <text fill="#F3E5AB" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1">
+        <textPath href="#topArc" startOffset="50%" text-anchor="middle">SMP NEGERI 2 SANGGAU</textPath>
+      </text>
+      <path d="M100 68 C106 76 107 84 100 91 C93 84 94 76 100 68 Z" fill="#E5C158"/>
+      <rect x="97" y="92" width="6" height="20" rx="1.5" fill="#C8A24A"/>
+      <path d="M64 112 Q82 105 100 114 Q118 105 136 112 L136 138 Q118 131 100 140 Q82 131 64 138 Z" fill="#FFFFFF"/>
+      <line x1="100" y1="114" x2="100" y2="140" stroke="#1E3A5F" stroke-width="1.8"/>
+      <path d="M46 154 L154 154 L146 173 L54 173 Z" fill="#C8A24A"/>
+      <text x="100" y="167" text-anchor="middle" fill="#111827" font-family="Inter, Arial, sans-serif" font-size="9" font-weight="800" letter-spacing="0.6">KAB. SANGGAU</text>
+    </svg>`;
+
+    function getCustomLogo() {
+      try { return localStorage.getItem(LOGO_STORAGE_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function getLogoImgSrc() {
+      const custom = getCustomLogo();
+      if (custom) return custom;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_SMPN2_LOGO_SVG);
+    }
+
+    function renderLogoSlots() {
+      const custom = getCustomLogo();
+      const html = custom
+        ? `<img src="${custom}" alt="Logo SMP Negeri 2 Sanggau" class="w-full h-full object-contain" />`
+        : DEFAULT_SMPN2_LOGO_SVG;
+      const sidebarSlot = document.getElementById('sidebar-logo-slot');
+      if (sidebarSlot) sidebarSlot.innerHTML = html;
+      const tabLogoPreview = document.getElementById('tab-logo-preview');
+      if (tabLogoPreview) tabLogoPreview.innerHTML = html;
+    }
+
+    function triggerLogoUpload() {
+      const inp = document.getElementById('global-logo-input');
+      if (inp) inp.click();
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Ukuran file logo maksimal 2 MB.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          localStorage.setItem(LOGO_STORAGE_KEY, e.target.result);
+          renderLogoSlots();
+          if (appState.activeTab === 'pratinjau' || appState.activeTab === 'identitas') renderActiveTab();
+          showToast('Logo resmi SMP Negeri 2 Sanggau berhasil disimpan.');
+        } catch (err) {
+          showToast('Gagal menyimpan logo ke browser.', 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetDefaultLogo() {
+      localStorage.removeItem(LOGO_STORAGE_KEY);
+      renderLogoSlots();
+      if (appState.activeTab === 'pratinjau' || appState.activeTab === 'identitas' || appState.activeTab === 'kopsurat') renderActiveTab();
+      showToast('Logo dikembalikan ke emblem bawaan.', 'info');
+    }
+
+    // ---- KOP SURAT HELPERS (UPLOAD, CANVAS OPTIMIZE, CONFIG) ----
+    function getKopConfig() {
+      try {
+        const raw = localStorage.getItem(KOP_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            mode: parsed.mode === 'image' ? 'image' : 'text',
+            scale: Number(parsed.scale) || 100,
+            showDivider: !!parsed.showDivider
+          };
+        }
+      } catch (e) {}
+      return { mode: 'text', scale: 100, showDivider: false };
+    }
+
+    function saveKopConfig(partial) {
+      const current = getKopConfig();
+      const updated = { ...current, ...partial };
+      try {
+        localStorage.setItem(KOP_CONFIG_KEY, JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    }
+
+    function getCustomKopImage() {
+      try { return localStorage.getItem(KOP_STORAGE_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function setKopMode(mode) {
+      if (mode === 'image' && !getCustomKopImage()) {
+        saveKopConfig({ mode: 'image' });
+        renderActiveTab();
+        showToast('Silakan unggah gambar kop surat sekolah Anda.', 'info');
+        return;
+      }
+      saveKopConfig({ mode });
+      renderActiveTab();
+    }
+
+    function updateKopScale(val) {
+      saveKopConfig({ scale: Number(val) });
+      const label = document.getElementById('kop-scale-value');
+      if (label) label.textContent = `${val}%`;
+      const previewSlot = document.getElementById('kop-live-preview-slot');
+      if (previewSlot) previewSlot.innerHTML = buildKopSuratHTML(getDraft());
+    }
+
+    function toggleKopDivider(checked) {
+      saveKopConfig({ showDivider: !!checked });
+      const previewSlot = document.getElementById('kop-live-preview-slot');
+      if (previewSlot) previewSlot.innerHTML = buildKopSuratHTML(getDraft());
+    }
+
+    function triggerKopUpload() {
+      const inp = document.getElementById('kop-file-input');
+      if (inp) inp.click();
+    }
+
+    function handleKopInputChange(event) {
+      const file = event.target.files[0];
+      if (file) processKopImageFile(file);
+      event.target.value = '';
+    }
+
+    function handleKopDragOver(event) {
+      event.preventDefault();
+      event.currentTarget.classList.add('border-[#18181B]', 'bg-zinc-50');
+    }
+
+    function handleKopDragLeave(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('border-[#18181B]', 'bg-zinc-50');
+    }
+
+    function handleKopDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('border-[#18181B]', 'bg-zinc-50');
+      const file = event.dataTransfer?.files?.[0];
+      if (file) processKopImageFile(file);
+    }
+
+    function processKopImageFile(file) {
+      const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+      if (!validTypes.includes(file.type)) {
+        showToast('Format kop surat harus PNG, JPG, atau WebP.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_WIDTH = 1600;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Optimasi ukuran file agar tajam di A4 & aman di localStorage
+          const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          let dataUrl = canvas.toDataURL(outMime, 0.9);
+          if (dataUrl.length > 1.8 * 1024 * 1024) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          }
+
+          try {
+            localStorage.setItem(KOP_STORAGE_KEY, dataUrl);
+            saveKopConfig({ mode: 'image' });
+            renderActiveTab();
+            showToast('Kop surat resmi berhasil diunggah dan diaktifkan.');
+          } catch (err) {
+            showToast('Ukuran gambar terlalu besar untuk penyimpanan browser.', 'error');
+          }
+        };
+        img.onerror = () => showToast('Gagal membaca file gambar kop surat.', 'error');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCustomKop() {
+      openConfirmModal('Hapus Kop Surat Gambar?', 'Gambar kop surat akan dihapus dan tampilan akan kembali ke mode Kop Surat Teks + Logo otomatis.', () => {
+        localStorage.removeItem(KOP_STORAGE_KEY);
+        saveKopConfig({ mode: 'text' });
+        renderActiveTab();
+        showToast('Kop surat gambar dihapus. Kembali ke mode Teks + Logo.', 'info');
+      });
+    }
+
+    function loadPreset(presetKey) {
+      const presetFactory = PRESETS[presetKey];
+      if (!presetFactory) return;
+      const newDraft = presetFactory();
+      appState.drafts.unshift(newDraft);
+      appState.activeDraftId = newDraft.id;
+      persistState();
+      renderDraftSelector();
+      closeModal('preset-modal');
+      renderActiveTab();
+      showToast(`Contoh "${newDraft.name}" dimuat.`);
+    }
+
+    function exportJSON() {
+      const draft = getDraft();
+      const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SiPendi_SMPN2Sanggau_${(draft.identitas.mapel || 'SMP').replace(/[^a-zA-Z0-9]/g, '_')}_Kls${draft.identitas.kelas}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON diunduh.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.identitas || !imported.modulAjar) throw new Error('Format tidak sesuai.');
+          imported.id = 'draft_' + Date.now();
+          appState.drafts.unshift(imported);
+          appState.activeDraftId = imported.id;
+    const TAB_META = {
+      identitas: { title: '1. Identitas & Sekolah' },
+      kopsurat: { title: '2. Kop Surat' },
+      cptpatp: { title: '3. CP, TP & ATP (Fase D)' },
+      protaprosem: { title: '4. Prota, Prosem & KKTP' },
+      modulajar: { title: '5. Modul Ajar Deep Learning' },
+      lkpd: { title: '6. LKPD, Asesmen & Kokurikuler' },
+      pratinjau: { title: '7. Pratinjau A4 & Ekspor' }
+    };
+    function openDraftModal() {
+      const container = document.getElementById('draft-list-container');
+      container.innerHTML = appState.drafts.map(d => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-lg border ${d.id === appState.activeDraftId ? 'border-[#18181B] bg-[#FAFAFA]' : 'border-[#E5E7EB] bg-white'}">
+          <div class="min-w-0 flex-1 cursor-pointer" onclick="switchDraft('${d.id}'); closeModal('draft-modal');">
+            <p class="text-xs font-semibold text-[#111827] truncate">${escapeHtml(d.name)}</p>
+            <p class="text-[11px] text-[#6B7280]">${escapeHtml(d.identitas.mapel)} • Kelas ${escapeHtml(d.identitas.kelas)} • ${escapeHtml(d.identitas.semester)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="duplicateDraft('${d.id}')" title="Duplikat" class="p-1.5 rounded-md text-[#6B7280] hover:bg-zinc-100 hover:text-[#111827]"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteDraft('${d.id}')" title="Hapus Draf" class="p-1.5 rounded-md text-[#6B7280] hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+      openModal('draft-modal');
+    }
+
+    // =========================================================================
+    // 6. GEMINI API INTEGRATION (EXPONENTIAL BACKOFF)
+    function confirmDeleteActiveDraft() {
+      const active = getDraft();
+      if (!active) return;
+      deleteDraft(active.id);
+    }
+
+    function deleteDraft(id) {
+      const target = appState.drafts.find(d => d.id === id);
+      const isLast = appState.drafts.length <= 1;
+      const msg = isLast
+        ? `Draf "${target?.name || 'ini'}" adalah satu-satunya draf tersisa. Menghapusnya akan otomatis membuat 1 draf kosong baru.`
+        : `Draf "${target?.name || 'ini'}" akan dihapus permanen dari penyimpanan browser.`;
+
+      openConfirmModal('Hapus Draf Perangkat?', msg, () => {
+        appState.drafts = appState.drafts.filter(d => d.id !== id);
+        if (appState.drafts.length === 0) {
+          const fresh = createEmptyDraft('Perangkat Baru SMPN 2 Sanggau');
+          appState.drafts.push(fresh);
+          appState.activeDraftId = fresh.id;
+        } else if (appState.activeDraftId === id) {
+          appState.activeDraftId = appState.drafts[0].id;
+        }
+        persistState();
+        renderDraftSelector();
+        if (!document.getElementById('draft-modal').classList.contains('hidden')) {
+          openDraftModal();
+        }
+        renderActiveTab();
+        showToast(isLast ? 'Draf dihapus & draf kosong baru dibuat.' : 'Draf berhasil dihapus.', 'info');
+      });
+    }
+        }
+        throw lastError;
+      } finally {
+        banner.classList.add('hidden');
+      }
+    }
+
+    async function aiGenerateAll() {
+      const d = getDraft();
+      if (!d.identitas.topik || !d.identitas.topik.trim()) {
+        showToast('Isi terlebih dahulu Topik/Materi Pokok.', 'error');
+        return;
+      }
+      const prompt = `Buatkan perangkat pembelajaran lengkap Kurikulum Merdeka berbasis Pembelajaran Mendalam (Deep Learning) untuk SMP Kelas ${d.identitas.kelas} (Fase D), Mapel: ${d.identitas.mapel}, Topik: "${d.identitas.topik}", Semester: ${d.identitas.semester}, Alokasi Waktu: ${d.identitas.alokasiWaktu}.
+Kembalikan JSON persis:
+{
+  "elemenCp": "string",
+  "cp": "string",
+  "tpList": [{ "kode": "string", "rumusan": "string", "materi": "string", "jp": 2, "semester": "${d.identitas.semester}" }],
+  "modulAjar": {
+    "kesiapanMurid": "string", "karakteristikMateri": "string",
+    "dimensiProfil": ["penalaran_kritis", "kreativitas", "kolaborasi"],
+    "tujuanKontekstual": "string", "lintasDisiplin": "string",
+    "praktikPedagogis": "string", "kemitraan": "string", "lingkungan": "string", "teknologiDigital": "string",
+    "kegiatanAwal": "string", "intiMemahami": "string", "intiMengaplikasi": "string", "intiMerefleksi": "string", "kegiatanPenutup": "string",
+    "refleksiGuru": "string", "refleksiMurid": "string"
+  },
+  "asesmen": { "awal": "string", "formatif": "string", "sumatif": "string" },
+  "rubrik": [{ "kriteria": "string", "skor1": "string", "skor2": "string", "skor3": "string", "skor4": "string" }],
+  "lkpd": { "judul": "string", "tujuan": "string", "petunjuk": "string", "pemantik": "string", "langkahKegiatan": "string", "pertanyaanRefleksi": "string" },
+  "tindakLanjut": { "pengayaan": "string", "remedial": "string", "kokurikuler": "string" }
+}`;
+      try {
+        const res = await callGeminiJSON(prompt, 'AI Gemini sedang menyusun seluruh 6 bagian perangkat...');
+        if (res.elemenCp) d.elemenCp = res.elemenCp;
+        if (res.cp) d.cp = res.cp;
+        if (Array.isArray(res.tpList) && res.tpList.length) d.tpList = res.tpList.map((t, i) => ({ ...t, id: 'tp_' + Date.now() + '_' + i, jp: Number(t.jp) || 2 }));
+        if (res.modulAjar) d.modulAjar = { ...d.modulAjar, ...res.modulAjar };
+        if (res.asesmen) d.asesmen = { ...d.asesmen, ...res.asesmen };
+        if (Array.isArray(res.rubrik) && res.rubrik.length) d.rubrik = res.rubrik.map((r, i) => ({ ...r, id: 'r_' + Date.now() + '_' + i }));
+        if (res.lkpd) d.lkpd = { ...d.lkpd, ...res.lkpd };
+        if (res.tindakLanjut) d.tindakLanjut = { ...d.tindakLanjut, ...res.tindakLanjut };
+        persistState();
+        renderActiveTab();
+        showToast('Seluruh perangkat berhasil dihasilkan oleh AI.');
+      } catch (err) {
+        showToast('Panggilan AI gagal. Data manual Anda tetap aman.', 'error');
+      }
+    }
+
+    async function aiGenerateTab(section) {
+      const d = getDraft();
+      const ctx = `SMP Kelas ${d.identitas.kelas} (Fase D), Mapel: ${d.identitas.mapel}, Topik: "${d.identitas.topik || 'Umum'}", Semester: ${d.identitas.semester}, Alokasi: ${d.identitas.alokasiWaktu}`;
+      try {
+        if (section === 'cptpatp') {
+          const res = await callGeminiJSON(`Buatkan Elemen CP, CP Fase D, dan 3 TP/ATP untuk ${ctx}. Kembalikan JSON: { "elemenCp": "string", "cp": "string", "tpList": [{ "kode": "string", "rumusan": "string", "materi": "string", "jp": 2, "semester": "${d.identitas.semester}" }] }`, 'AI Gemini sedang menyusun CP, TP & ATP...');
+          if (res.elemenCp) d.elemenCp = res.elemenCp;
+          if (res.cp) d.cp = res.cp;
+          if (Array.isArray(res.tpList)) d.tpList = res.tpList.map((t, i) => ({ ...t, id: 'tp_' + Date.now() + '_' + i, jp: Number(t.jp) || 2 }));
+        } else if (section === 'modulajar') {
+          const res = await callGeminiJSON(`Buatkan Modul Ajar Deep Learning untuk ${ctx}. Kembalikan JSON: { "kesiapanMurid": "string", "karakteristikMateri": "string", "dimensiProfil": ["penalaran_kritis", "kolaborasi", "kreativitas"], "tujuanKontekstual": "string", "lintasDisiplin": "string", "praktikPedagogis": "string", "kemitraan": "string", "lingkungan": "string", "teknologiDigital": "string", "kegiatanAwal": "string", "intiMemahami": "string", "intiMengaplikasi": "string", "intiMerefleksi": "string", "kegiatanPenutup": "string", "refleksiGuru": "string", "refleksiMurid": "string" }`, 'AI Gemini sedang menyusun Modul Ajar Deep Learning...');
+          d.modulAjar = { ...d.modulAjar, ...res };
+        } else if (section === 'lkpd') {
+          const res = await callGeminiJSON(`Buatkan Asesmen (Awal, Formatif, Sumatif), 2 kriteria Rubrik Otentik (skor 1-4), LKPD lengkap, serta Pengayaan, Remedial & Kokurikuler untuk ${ctx}. Kembalikan JSON: { "asesmen": { "awal": "string", "formatif": "string", "sumatif": "string" }, "rubrik": [{ "kriteria": "string", "skor1": "string", "skor2": "string", "skor3": "string", "skor4": "string" }], "lkpd": { "judul": "string", "tujuan": "string", "petunjuk": "string", "pemantik": "string", "langkahKegiatan": "string", "pertanyaanRefleksi": "string" }, "tindakLanjut": { "pengayaan": "string", "remedial": "string", "kokurikuler": "string" } }`, 'AI Gemini sedang menyusun LKPD, Asesmen & Kokurikuler...');
+          if (res.asesmen) d.asesmen = { ...d.asesmen, ...res.asesmen };
+          if (Array.isArray(res.rubrik)) d.rubrik = res.rubrik.map((r, i) => ({ ...r, id: 'r_' + Date.now() + '_' + i }));
+          if (res.lkpd) d.lkpd = { ...d.lkpd, ...res.lkpd };
+          if (res.tindakLanjut) d.tindakLanjut = { ...d.tindakLanjut, ...res.tindakLanjut };
+        }
+        persistState();
+        renderActiveTab();
+        showToast('Konten berhasil disusun oleh AI.');
+      } catch (err) {
+        showToast('Gagal menghubungi AI. Data Anda tidak berubah.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 7. SHARED MINIMALIST INPUT CLASSES & RENDERERS
+    // =========================================================================
+    const INPUT_CLS = "w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] placeholder:text-zinc-400 focus:outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-100 transition";
+    const LABEL_CLS = "block text-xs font-medium text-[#374151] mb-1.5";
+    const CARD_CLS = "bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6";
+
+    function renderActiveTab() {
+      const container = document.getElementById('main-content');
+      const tab = appState.activeTab;
+      if (tab === 'identitas') container.innerHTML = renderTabIdentitas();
+      else if (tab === 'kopsurat') container.innerHTML = renderTabKopSurat();
+      else if (tab === 'cptpatp') container.innerHTML = renderTabCpTpAtp();
+      else if (tab === 'protaprosem') container.innerHTML = renderTabProtaProsemKktp();
+      else if (tab === 'modulajar') container.innerHTML = renderTabModulAjar();
+      else if (tab === 'lkpd') container.innerHTML = renderTabLkpd();
+      else if (tab === 'pratinjau') container.innerHTML = renderTabPratinjau();
+
+      renderLogoSlots();
+      lucide.createIcons();
+    }
+
+    // ---------------- TAB 1: IDENTITAS & PENGATURAN ----------------
+    function renderTabIdentitas() {
+      const id = getDraft().identitas;
+      const hasCustomLogo = !!getCustomLogo();
+      return `
+        <div class="space-y-6">
+          <!-- Minimalist AI Action Bar -->
+          <div class="${CARD_CLS} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-semibold text-[#111827] flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#1E3A5F]"></i> Asisten AI Gemini (Generate Lengkap)
+              </h3>
+              <p class="text-xs text-[#6B7280] mt-1">
+                Isi Mata Pelajaran, Kelas, dan Topik di bawah, lalu biarkan AI menyusun seluruh 6 tab secara otomatis.
+              </p>
+            </div>
+            <button onclick="aiGenerateAll()" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Generate Lengkap
+            </button>
+          </div>
+
+          <!-- Logo Resmi SMP Negeri 2 Sanggau -->
+          <div class="${CARD_CLS} flex flex-col sm:flex-row items-center gap-5">
+            <div id="tab-logo-preview" class="w-16 h-16 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-1.5 flex items-center justify-center shrink-0 overflow-hidden"></div>
+            <div class="flex-1 text-center sm:text-left">
+              <h3 class="text-sm font-semibold text-[#111827]">Logo Resmi SMP NEGERI 2 SANGGAU</h3>
+              <p class="text-xs text-[#6B7280] mt-0.5">
+                Tersimpan otomatis di browser dan tampil sinkron di Sidebar, Kop Surat A4, Cetak PDF, dan Word (.doc).
+              </p>
+              <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <button type="button" onclick="triggerLogoUpload()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-[#6B7280]"></i> Unggah Logo Resmi
+                </button>
+                ${hasCustomLogo ? `
+                  <button type="button" onclick="resetDefaultLogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#6B7280] hover:bg-zinc-100 text-xs font-medium transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Kembalikan Logo Bawaan
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Perangkat Pembelajaran -->
+          <div class="${CARD_CLS}">
+            <h3 class="text-sm font-semibold text-[#111827] pb-3 mb-4 border-b border-[#E5E7EB]">Data Pembelajaran (SMP Fase D)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="${LABEL_CLS}">Mata Pelajaran</label>
+                <select onchange="updateField('identitas.mapel', this.value)" class="${INPUT_CLS}">
+                  ${MAPEL_SMP.map(m => `<option value="${escapeHtml(m)}" ${id.mapel === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="${LABEL_CLS}">Kelas</label>
+                  <select onchange="updateField('identitas.kelas', this.value)" class="${INPUT_CLS}">
+                    ${['VII', 'VIII', 'IX'].map(k => `<option value="${k}" ${id.kelas === k ? 'selected' : ''}>Kelas ${k}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="${LABEL_CLS}">Semester</label>
+                  <select onchange="updateField('identitas.semester', this.value)" class="${INPUT_CLS}">
+                    <option value="Ganjil" ${id.semester === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+                    <option value="Genap" ${id.semester === 'Genap' ? 'selected' : ''}>Genap</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Topik / Materi Pokok</label>
+                <input type="text" value="${escapeHtml(id.topik)}" oninput="updateField('identitas.topik', this.value)" placeholder="Contoh: Sistem Pencernaan & Nutrisi Sehat" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Alokasi Waktu (JP & Pertemuan)</label>
+                <input type="text" value="${escapeHtml(id.alokasiWaktu)}" oninput="updateField('identitas.alokasiWaktu', this.value)" placeholder="Contoh: 2 Pertemuan / 4 JP" class="${INPUT_CLS}" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Kop Surat & Pejabat Pengesah -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="${CARD_CLS} space-y-3.5">
+              <h3 class="text-sm font-semibold text-[#111827] pb-3 border-b border-[#E5E7EB]">Pengaturan Kop Surat</h3>
+              <div>
+                <label class="${LABEL_CLS}">Pemerintah Daerah</label>
+                <input type="text" value="${escapeHtml(id.pemda || 'PEMERINTAH KABUPATEN SANGGAU')}" oninput="updateField('identitas.pemda', this.value)" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Dinas Pendidikan</label>
+                <input type="text" value="${escapeHtml(id.dinas || 'DINAS PENDIDIKAN DAN KEBUDAYAAN')}" oninput="updateField('identitas.dinas', this.value)" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Nama Sekolah</label>
+                <input type="text" value="${escapeHtml(id.namaSekolah)}" oninput="updateField('identitas.namaSekolah', this.value)" class="${INPUT_CLS}" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="${LABEL_CLS}">NPSN</label>
+                  <input type="text" value="${escapeHtml(id.npsn)}" oninput="updateField('identitas.npsn', this.value)" class="${INPUT_CLS}" />
+                </div>
+                <div>
+                  <label class="${LABEL_CLS}">Tahun Ajaran</label>
+                  <select onchange="updateField('identitas.tahunAjaran', this.value)" class="${INPUT_CLS}">
+                    <option value="2025/2026" ${id.tahunAjaran === '2025/2026' ? 'selected' : ''}>2025/2026</option>
+                    <option value="2026/2027" ${id.tahunAjaran === '2026/2027' ? 'selected' : ''}>2026/2027</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Alamat & Kontak Sekolah</label>
+                <input type="text" value="${escapeHtml(id.alamatSekolah)}" oninput="updateField('identitas.alamatSekolah', this.value)" class="${INPUT_CLS}" />
+              </div>
+            </div>
+
+            <div class="${CARD_CLS} space-y-3.5">
+              <h3 class="text-sm font-semibold text-[#111827] pb-3 border-b border-[#E5E7EB]">Guru, Kepala Sekolah & Pengesahan</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="${LABEL_CLS}">Nama Guru</label>
+                  <input type="text" value="${escapeHtml(id.namaGuru)}" oninput="updateField('identitas.namaGuru', this.value)" placeholder="Nama lengkap & gelar" class="${INPUT_CLS}" />
+                </div>
+                <div>
+                  <label class="${LABEL_CLS}">NIP Guru</label>
+                  <input type="text" value="${escapeHtml(id.nipGuru)}" oninput="updateField('identitas.nipGuru', this.value)" placeholder="NIP" class="${INPUT_CLS}" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="${LABEL_CLS}">Nama Kepala Sekolah</label>
+                  <input type="text" value="${escapeHtml(id.namaKepsek)}" oninput="updateField('identitas.namaKepsek', this.value)" placeholder="Nama lengkap & gelar" class="${INPUT_CLS}" />
+                </div>
+                <div>
+                  <label class="${LABEL_CLS}">NIP Kepala Sekolah</label>
+                  <input type="text" value="${escapeHtml(id.nipKepsek)}" oninput="updateField('identitas.nipKepsek', this.value)" placeholder="NIP" class="${INPUT_CLS}" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="${LABEL_CLS}">Kota / Kabupaten TTD</label>
+                  <input type="text" value="${escapeHtml(id.kabKota)}" oninput="updateField('identitas.kabKota', this.value)" class="${INPUT_CLS}" />
+                </div>
+                <div>
+                  <label class="${LABEL_CLS}">Tanggal Pengesahan</label>
+                  <input type="date" value="${escapeHtml(id.tanggalDokumen)}" oninput="updateField('identitas.tanggalDokumen', this.value)" class="${INPUT_CLS}" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="setActiveTab('kopsurat')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+              Lanjut: Kop Surat <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- TAB 2: KOP SURAT ----------------
+    function renderTabKopSurat() {
+      const d = getDraft();
+      const id = d.identitas;
+      const kopCfg = getKopConfig();
+      const customKop = getCustomKopImage();
+      const hasCustomLogo = !!getCustomLogo();
+
+      return `
+        <div class="space-y-6">
+          <!-- 1. Pilihan Mode Kop Surat -->
+          <div class="${CARD_CLS}">
+            <div class="mb-4">
+              <h3 class="text-sm font-semibold text-[#111827]">Mode Kop Surat Dokumen</h3>
+              <p class="text-xs text-[#6B7280] mt-0.5">Pilih tampilan kop surat yang akan muncul di Pratinjau A4, Cetak PDF, dan Word (.doc).</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <button type="button" onclick="setKopMode('image')" class="p-4 rounded-xl border text-left transition flex items-start gap-3 ${kopCfg.mode === 'image' ? 'border-[#18181B] bg-[#FAFAFA]' : 'border-[#E5E7EB] bg-white hover:bg-[#FAFAFA]'}">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${kopCfg.mode === 'image' ? 'bg-[#18181B] text-white' : 'bg-zinc-100 text-[#6B7280]'}">
+                  <i data-lucide="image" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[#111827]">Kop Surat Gambar (Upload)</span>
+                    ${kopCfg.mode === 'image' ? '<span class="px-1.5 py-0.5 rounded bg-[#18181B] text-white text-[10px] font-medium">Aktif</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-[#6B7280] mt-1 leading-relaxed">Menampilkan gambar kop surat resmi sekolah (PNG/JPG/WebP) secara penuh di bagian paling atas dokumen.</p>
+                </div>
+              </button>
+
+              <button type="button" onclick="setKopMode('text')" class="p-4 rounded-xl border text-left transition flex items-start gap-3 ${kopCfg.mode === 'text' ? 'border-[#18181B] bg-[#FAFAFA]' : 'border-[#E5E7EB] bg-white hover:bg-[#FAFAFA]'}">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${kopCfg.mode === 'text' ? 'bg-[#18181B] text-white' : 'bg-zinc-100 text-[#6B7280]'}">
+                  <i data-lucide="file-text" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[#111827]">Kop Surat Teks + Logo (Otomatis)</span>
+                    ${kopCfg.mode === 'text' ? '<span class="px-1.5 py-0.5 rounded bg-[#18181B] text-white text-[10px] font-medium">Aktif</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-[#6B7280] mt-1 leading-relaxed">Menyusun kop surat otomatis dari Logo Sekolah, Nama Instansi/Dinas, Nama Sekolah, dan Alamat.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Area Upload & Pengaturan Kop Surat Gambar -->
+          <div class="${CARD_CLS} space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+              <div>
+                <h3 class="text-sm font-semibold text-[#111827]">Upload Gambar Kop Surat Resmi</h3>
+                <p class="text-xs text-[#6B7280]">Mendukung PNG, JPG, JPEG, WebP. Dioptimalkan otomatis (maks. lebar 1600px) agar tajam di kertas A4.</p>
+              </div>
+              <input type="file" id="kop-file-input" accept="image/png,image/jpeg,image/webp" onchange="handleKopInputChange(event)" class="hidden" />
+              ${customKop ? `
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="triggerKopUpload()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Ganti Gambar Kop
+                  </button>
+                  <button type="button" onclick="removeCustomKop()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Kop Surat
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div onclick="triggerKopUpload()" ondragover="handleKopDragOver(event)" ondragleave="handleKopDragLeave(event)" ondrop="handleKopDrop(event)" class="cursor-pointer rounded-xl border-2 border-dashed border-[#E5E7EB] hover:border-zinc-400 bg-[#FAFAFA] p-6 text-center transition">
+              <div class="w-10 h-10 rounded-full bg-white border border-[#E5E7EB] mx-auto flex items-center justify-center text-[#6B7280] mb-2.5">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-medium text-[#111827]">Seret & lepas gambar kop surat ke sini, atau klik untuk memilih file</p>
+              <p class="text-[11px] text-[#6B7280] mt-1">Format: PNG, JPG, JPEG, WebP • Disarankan rasio memanjang (landscape)</p>
+              <button type="button" onclick="event.stopPropagation(); triggerKopUpload();" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Pilih Gambar Kop Surat
+              </button>
+            </div>
+
+            <!-- Pengaturan Tampilan Kop Gambar -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div class="p-3.5 rounded-lg bg-[#FAFAFA] border border-[#E5E7EB]">
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-medium text-[#111827]">Skala Lebar Kop Gambar</label>
+                  <span id="kop-scale-value" class="text-xs font-semibold text-[#1E3A5F]">${kopCfg.scale}%</span>
+                </div>
+                <input type="range" min="70" max="100" step="1" value="${kopCfg.scale}" oninput="updateKopScale(this.value)" class="w-full accent-[#18181B] cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-[#6B7280] mt-1"><span>70%</span><span>85%</span><span>100% (Penuh)</span></div>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-medium text-[#111827]">Garis Pemisah Ganda di Bawah Kop</p>
+                  <p class="text-[11px] text-[#6B7280] mt-0.5">Aktifkan hanya jika gambar kop belum memiliki garis bawah.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" ${kopCfg.showDivider ? 'checked' : ''} onchange="toggleKopDivider(this.checked)" class="sr-only peer" />
+                  <div class="w-9 h-5 bg-zinc-200 rounded-full peer peer-checked:bg-[#18181B] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Live Preview Kop Surat Skala A4 -->
+          <div class="${CARD_CLS}">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold text-[#111827]">Pratinjau Langsung (Live Preview — Skala A4)</h3>
+              <span class="text-[11px] text-[#6B7280]">Mode: <strong>${kopCfg.mode === 'image' && customKop ? 'Kop Gambar' : 'Kop Teks + Logo'}</strong></span>
+            </div>
+            <div class="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-4 sm:p-6 overflow-x-auto">
+              <div class="a4-paper bg-white border border-[#E5E7EB] p-6 sm:p-8 max-w-[210mm] mx-auto shadow-2xs">
+                <div id="kop-live-preview-slot">
+                  ${buildKopSuratHTML(d)}
+                </div>
+                <div class="mt-4 space-y-2 opacity-35 select-none">
+                  <div class="h-3 bg-zinc-300 rounded w-1/2 mx-auto"></div>
+                  <div class="h-2.5 bg-zinc-200 rounded w-1/3 mx-auto"></div>
+                  <div class="h-2 bg-zinc-100 rounded w-full mt-4"></div>
+                  <div class="h-2 bg-zinc-100 rounded w-5/6"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Pengaturan Logo Sekolah & Teks Kop Otomatis -->
+          <div class="${CARD_CLS} space-y-5">
+            <div class="pb-3 border-b border-[#E5E7EB]">
+              <h3 class="text-sm font-semibold text-[#111827]">Logo Sekolah & Teks Kop Otomatis</h3>
+              <p class="text-xs text-[#6B7280]">Digunakan pada Sidebar dan mode Kop Surat Teks + Logo (tersinkron dengan Tab Identitas).</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB]">
+              <div id="tab-logo-preview" class="w-16 h-16 rounded-xl bg-white border border-[#E5E7EB] p-1.5 flex items-center justify-center shrink-0 overflow-hidden"></div>
+              <div class="flex-1 text-center sm:text-left">
+                <p class="text-xs font-semibold text-[#111827]">Logo SMP NEGERI 2 SANGGAU</p>
+                <p class="text-[11px] text-[#6B7280] mt-0.5">Unggah logo resmi (PNG/JPG/SVG) atau gunakan emblem perisai bawaan.</p>
+                <div class="mt-2.5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <button type="button" onclick="triggerLogoUpload()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-[#6B7280]"></i> Unggah Logo Sekolah
+                  </button>
+                  ${hasCustomLogo ? `
+                    <button type="button" onclick="resetDefaultLogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[#6B7280] hover:bg-zinc-200/60 text-xs font-medium transition">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Kembalikan Logo Bawaan
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="${LABEL_CLS}">Baris 1 (Pemerintah Daerah)</label>
+                <input type="text" value="${escapeHtml(id.pemda || 'PEMERINTAH KABUPATEN SANGGAU')}" oninput="updateField('identitas.pemda', this.value); refreshKopLivePreview();" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Baris 2 (Dinas Pendidikan)</label>
+                <input type="text" value="${escapeHtml(id.dinas || 'DINAS PENDIDIKAN DAN KEBUDAYAAN')}" oninput="updateField('identitas.dinas', this.value); refreshKopLivePreview();" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Baris 3 (Nama Sekolah)</label>
+                <input type="text" value="${escapeHtml(id.namaSekolah)}" oninput="updateField('identitas.namaSekolah', this.value); refreshKopLivePreview();" class="${INPUT_CLS}" />
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Baris 4 (Alamat, Telepon, Website/Email)</label>
+                <input type="text" value="${escapeHtml(id.alamatSekolah)}" oninput="updateField('identitas.alamatSekolah', this.value); refreshKopLivePreview();" class="${INPUT_CLS}" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between">
+            <button onclick="setActiveTab('identitas')" class="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">Kembali</button>
+            <button onclick="setActiveTab('cptpatp')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+              Lanjut: CP, TP & ATP <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshKopLivePreview() {
+      const slot = document.getElementById('kop-live-preview-slot');
+      if (slot) slot.innerHTML = buildKopSuratHTML(getDraft());
+    }
+
+    // ---------------- TAB 2: CP, TP & ATP ----------------
+    function renderTabCpTpAtp() {
+      const d = getDraft();
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 ${CARD_CLS} py-4">
+            <p class="text-xs text-[#6B7280]">Rumusan <strong>Capaian Pembelajaran (CP)</strong> dan daftar dinamis <strong>TP & ATP</strong> otomatis terhubung ke Prota & Prosem.</p>
+            <button onclick="aiGenerateTab('cptpatp')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Bantuan AI
+            </button>
+          </div>
+
+          <div class="${CARD_CLS} space-y-4">
+            <div>
+              <label class="${LABEL_CLS}">Elemen Capaian Pembelajaran</label>
+              <input type="text" value="${escapeHtml(d.elemenCp)}" oninput="updateField('elemenCp', this.value)" class="${INPUT_CLS}" />
+            </div>
+            <div>
+              <label class="${LABEL_CLS}">Deskripsi Capaian Pembelajaran (CP) Fase D</label>
+              <textarea rows="4" oninput="updateField('cp', this.value)" class="${INPUT_CLS}">${escapeHtml(d.cp)}</textarea>
+            </div>
+          </div>
+
+          <div class="${CARD_CLS}">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-[#111827]">Tujuan Pembelajaran (TP) & Alur Tujuan Pembelajaran (ATP)</h3>
+              <button onclick="addTpRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Baris
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="border-y border-[#E5E7EB] text-[11px] font-medium text-[#6B7280] bg-[#FAFAFA]">
+                    <th class="py-2.5 px-2 w-20">Kode</th>
+                    <th class="py-2.5 px-2">Rumusan Tujuan Pembelajaran</th>
+                    <th class="py-2.5 px-2 w-44">Materi Pokok</th>
+                    <th class="py-2.5 px-2 w-16 text-center">JP</th>
+                    <th class="py-2.5 px-2 w-24">Semester</th>
+                    <th class="py-2.5 px-2 w-20 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E7EB] text-xs">
+                  ${d.tpList.map((tp, idx) => `
+                    <tr>
+                      <td class="p-2 align-top"><input type="text" value="${escapeHtml(tp.kode)}" oninput="updateTp(${idx}, 'kode', this.value)" class="${INPUT_CLS} px-2 py-1.5 font-medium" /></td>
+                      <td class="p-2 align-top"><textarea rows="2" oninput="updateTp(${idx}, 'rumusan', this.value)" class="${INPUT_CLS} px-2 py-1.5">${escapeHtml(tp.rumusan)}</textarea></td>
+                      <td class="p-2 align-top"><input type="text" value="${escapeHtml(tp.materi)}" oninput="updateTp(${idx}, 'materi', this.value)" class="${INPUT_CLS} px-2 py-1.5" /></td>
+                      <td class="p-2 align-top"><input type="number" min="1" value="${tp.jp}" oninput="updateTp(${idx}, 'jp', Number(this.value))" class="${INPUT_CLS} px-2 py-1.5 text-center" /></td>
+                      <td class="p-2 align-top">
+                        <select onchange="updateTp(${idx}, 'semester', this.value)" class="${INPUT_CLS} px-2 py-1.5">
+                          <option value="Ganjil" ${tp.semester === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+                          <option value="Genap" ${tp.semester === 'Genap' ? 'selected' : ''}>Genap</option>
+                        </select>
+                      </td>
+                      <td class="p-2 align-top text-center">
+                        <div class="flex items-center justify-center gap-0.5">
+                          <button onclick="moveTp(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-zinc-100 disabled:opacity-30"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="moveTp(${idx}, 1)" ${idx === d.tpList.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-zinc-100 disabled:opacity-30"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="deleteTp(${idx})" class="p-1 rounded hover:bg-rose-50 text-zinc-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex justify-between">
+            <button onclick="setActiveTab('kopsurat')" class="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">Kembali</button>
+            <button onclick="setActiveTab('protaprosem')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+              Lanjut: Prota, Prosem & KKTP <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addTpRow() {
+      const d = getDraft();
+      d.tpList.push({ id: 'tp_' + Date.now(), kode: `TP.${d.tpList.length + 1}`, rumusan: '', materi: '', jp: 2, semester: d.identitas.semester || 'Ganjil' });
+      persistState(); renderActiveTab();
+    }
+    function updateTp(idx, field, value) { if (getDraft().tpList[idx]) { getDraft().tpList[idx][field] = value; scheduleSave(); } }
+    function moveTp(idx, dir) {
+      const d = getDraft(); const target = idx + dir;
+      if (target < 0 || target >= d.tpList.length) return;
+      [d.tpList[idx], d.tpList[target]] = [d.tpList[target], d.tpList[idx]];
+      persistState(); renderActiveTab();
+    }
+    function deleteTp(idx) {
+      const d = getDraft();
+      if (d.tpList.length <= 1) { showToast('Minimal 1 baris TP.', 'error'); return; }
+      d.tpList.splice(idx, 1); persistState(); renderActiveTab();
+    }
+
+    // ---------------- TAB 3: PROTA, PROSEM & KKTP ----------------
+    function renderTabProtaProsemKktp() {
+      const d = getDraft();
+      const totalGanjil = d.tpList.filter(t => t.semester === 'Ganjil').reduce((s, t) => s + (Number(t.jp) || 0), 0);
+      const totalGenap = d.tpList.filter(t => t.semester === 'Genap').reduce((s, t) => s + (Number(t.jp) || 0), 0);
+      const months = d.identitas.semester === 'Ganjil' ? ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'] : ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+
+      return `
+        <div class="space-y-6">
+          <!-- PROTA -->
+          <div class="${CARD_CLS}">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-[#111827]">Program Tahunan (Prota)</h3>
+                <p class="text-xs text-[#6B7280]">Terhitung otomatis dari daftar TP pada Tab 2.</p>
+              </div>
+              <div class="flex gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-md bg-[#FAFAFA] border border-[#E5E7EB] text-[#111827]">Ganjil: <strong>${totalGanjil} JP</strong></span>
+                <span class="px-2.5 py-1 rounded-md bg-[#FAFAFA] border border-[#E5E7EB] text-[#111827]">Genap: <strong>${totalGenap} JP</strong></span>
+                <span class="px-2.5 py-1 rounded-md bg-[#18181B] text-white font-medium">Total: ${totalGanjil + totalGenap} JP</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[#FAFAFA] border-y border-[#E5E7EB] text-[#6B7280]">
+                    <th class="py-2 px-3 w-20 font-medium">Kode</th>
+                    <th class="py-2 px-3 font-medium">Materi Pokok & Tujuan Pembelajaran</th>
+                    <th class="py-2 px-3 w-24 text-center font-medium">Semester</th>
+                    <th class="py-2 px-3 w-16 text-center font-medium">JP</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E7EB]">
+                  ${d.tpList.map(tp => `
+                    <tr>
+                      <td class="py-2.5 px-3 font-medium">${escapeHtml(tp.kode)}</td>
+                      <td class="py-2.5 px-3"><div class="font-medium text-[#111827]">${escapeHtml(tp.materi || '-')}</div><div class="text-[#6B7280] mt-0.5">${escapeHtml(tp.rumusan)}</div></td>
+                      <td class="py-2.5 px-3 text-center text-[#6B7280]">${tp.semester}</td>
+                      <td class="py-2.5 px-3 text-center font-semibold">${tp.jp}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PROSEM -->
+          <div class="${CARD_CLS}">
+            <div class="mb-4">
+              <h3 class="text-sm font-semibold text-[#111827]">Program Semester (Prosem) — Semester ${escapeHtml(d.identitas.semester)}</h3>
+              <p class="text-xs text-[#6B7280]">Klik sel pekan (1–4) untuk menandai jadwal pelaksanaan.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-[11px] min-w-[720px]">
+                <thead>
+                  <tr class="bg-[#FAFAFA] text-[#374151]">
+                    <th rowspan="2" class="border border-[#E5E7EB] px-2.5 py-2 text-left w-48 font-medium">TP / Materi</th>
+                    <th rowspan="2" class="border border-[#E5E7EB] px-1.5 py-2 text-center w-10 font-medium">JP</th>
+                    ${months.map(m => `<th colspan="4" class="border border-[#E5E7EB] py-1.5 text-center font-semibold">${m}</th>`).join('')}
+                  </tr>
+                  <tr class="bg-white text-[#6B7280]">
+                    ${months.map(() => [1,2,3,4].map(w => `<th class="border border-[#E5E7EB] py-1 text-center w-6 font-normal">${w}</th>`).join('')).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${d.tpList.map(tp => `
+                    <tr>
+                      <td class="border border-[#E5E7EB] px-2.5 py-1.5 text-[#111827]">${escapeHtml(tp.kode)} - ${escapeHtml(tp.materi || tp.rumusan.slice(0, 28))}</td>
+                      <td class="border border-[#E5E7EB] px-1 py-1.5 text-center font-medium">${tp.jp}</td>
+                      ${months.map(m => [1,2,3,4].map(w => {
+                        const cellKey = `${m}-${w}`;
+                        const checked = !!(d.prosem?.[tp.id]?.[cellKey]);
+                        return `<td onclick="toggleProsemCell('${tp.id}', '${cellKey}')" class="border border-[#E5E7EB] text-center cursor-pointer transition select-none ${checked ? 'bg-[#1E3A5F] text-white font-semibold' : 'hover:bg-zinc-100'}">${checked ? '✓' : ''}</td>`;
+                      }).join('')).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- KKTP -->
+          <div class="${CARD_CLS}">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-[#111827]">Kriteria Ketercapaian Tujuan Pembelajaran (KKTP)</h3>
+                <p class="text-xs text-[#6B7280]">Rubrik 4 tingkat: Belum Berkembang, Mulai Berkembang, Berkembang Sesuai Harapan, Sangat Berkembang.</p>
+              </div>
+              <button onclick="addKktpRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Kriteria
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 p-3 rounded-lg bg-[#FAFAFA] border border-[#E5E7EB]">
+              <div><label class="block text-[11px] font-medium text-[#6B7280] mb-1">Belum Berkembang</label><input type="text" value="${escapeHtml(d.kktp.intervals.baruBerkembang)}" oninput="updateField('kktp.intervals.baruBerkembang', this.value)" class="${INPUT_CLS} py-1.5 text-xs" /></div>
+              <div><label class="block text-[11px] font-medium text-[#6B7280] mb-1">Mulai Berkembang</label><input type="text" value="${escapeHtml(d.kktp.intervals.layak)}" oninput="updateField('kktp.intervals.layak', this.value)" class="${INPUT_CLS} py-1.5 text-xs" /></div>
+              <div><label class="block text-[11px] font-medium text-[#6B7280] mb-1">Berkembang Sesuai Harapan</label><input type="text" value="${escapeHtml(d.kktp.intervals.cakap)}" oninput="updateField('kktp.intervals.cakap', this.value)" class="${INPUT_CLS} py-1.5 text-xs" /></div>
+              <div><label class="block text-[11px] font-medium text-[#6B7280] mb-1">Sangat Berkembang</label><input type="text" value="${escapeHtml(d.kktp.intervals.mahir)}" oninput="updateField('kktp.intervals.mahir', this.value)" class="${INPUT_CLS} py-1.5 text-xs" /></div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs min-w-[740px]">
+                <thead>
+                  <tr class="bg-[#FAFAFA] border-y border-[#E5E7EB] text-[#6B7280]">
+                    <th class="p-2 w-40 font-medium">Aspek / Kriteria</th>
+                    <th class="p-2 font-medium">Belum Berkembang</th>
+                    <th class="p-2 font-medium">Mulai Berkembang</th>
+                    <th class="p-2 font-medium">Berkembang Sesuai Harapan</th>
+                    <th class="p-2 font-medium">Sangat Berkembang</th>
+                    <th class="p-2 w-9"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E7EB]">
+                  ${d.kktp.kriteria.map((k, idx) => `
+                    <tr>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'aspek', this.value)" class="${INPUT_CLS} p-1.5 text-xs font-medium">${escapeHtml(k.aspek)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'baruBerkembang', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(k.baruBerkembang)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'layak', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(k.layak)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'cakap', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(k.cakap)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateKktp(${idx}, 'mahir', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(k.mahir)}</textarea></td>
+                      <td class="p-1.5 align-top text-center"><button onclick="deleteKktp(${idx})" class="p-1 rounded hover:bg-rose-50 text-zinc-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex justify-between">
+            <button onclick="setActiveTab('cptpatp')" class="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">Kembali</button>
+            <button onclick="setActiveTab('modulajar')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+              Lanjut: Modul Ajar Deep Learning <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleProsemCell(tpId, cellKey) {
+      const d = getDraft();
+      if (!d.prosem) d.prosem = {};
+      if (!d.prosem[tpId]) d.prosem[tpId] = {};
+      d.prosem[tpId][cellKey] = !d.prosem[tpId][cellKey];
+      persistState(); renderActiveTab();
+    }
+    function addKktpRow() {
+      getDraft().kktp.kriteria.push({ id: 'k_' + Date.now(), aspek: 'Kriteria Baru', baruBerkembang: '', layak: '', cakap: '', mahir: '' });
+      persistState(); renderActiveTab();
+    }
+    function updateKktp(idx, field, val) { getDraft().kktp.kriteria[idx][field] = val; scheduleSave(); }
+    function deleteKktp(idx) {
+      if (getDraft().kktp.kriteria.length <= 1) return;
+      getDraft().kktp.kriteria.splice(idx, 1); persistState(); renderActiveTab();
+    }
+
+    // ---------------- TAB 4: MODUL AJAR DEEP LEARNING ----------------
+    function renderTabModulAjar() {
+      const m = getDraft().modulAjar;
+      const renderPrinsipChips = (field, selectedArr) => {
+        const arr = Array.isArray(selectedArr) ? selectedArr : [];
+        return `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRINSIP_DL.map(p => {
+              const active = arr.includes(p);
+              return `<button type="button" onclick="togglePrinsip('${field}', '${p}')" class="px-2.5 py-1 rounded-md text-[11px] font-medium border transition ${active ? 'bg-[#18181B] text-white border-[#18181B]' : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-zinc-50'}">${active ? '✓ ' : ''}${p}</button>`;
+            }).join('')}
+          </div>
+        `;
+      };
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 ${CARD_CLS} py-4">
+            <p class="text-xs text-[#6B7280]">Struktur <strong>Modul Ajar Deep Learning</strong>: Identifikasi, Desain Pembelajaran, Pengalaman Belajar (3 Fase), & Refleksi.</p>
+            <button onclick="aiGenerateTab('modulajar')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Bantuan AI
+            </button>
+          </div>
+
+          <!-- A. IDENTIFIKASI -->
+          <div class="${CARD_CLS} space-y-4">
+            <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">A. Identifikasi</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="${LABEL_CLS}">Kesiapan Murid</label>
+                <textarea rows="3" oninput="updateField('modulAjar.kesiapanMurid', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kesiapanMurid)}</textarea>
+              </div>
+              <div>
+                <label class="${LABEL_CLS}">Karakteristik Materi</label>
+                <textarea rows="3" oninput="updateField('modulAjar.karakteristikMateri', this.value)" class="${INPUT_CLS}">${escapeHtml(m.karakteristikMateri)}</textarea>
+              </div>
+            </div>
+            <div>
+              <label class="${LABEL_CLS} mb-2">8 Dimensi Profil Lulusan</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${DIMENSI_PROFIL_LULUSAN.map(dim => {
+                  const isChecked = (m.dimensiProfil || []).includes(dim.id);
+                  return `
+                    <button type="button" onclick="toggleDimensi('${dim.id}')" class="flex items-center gap-2 px-3 py-2.5 rounded-lg border text-left transition ${isChecked ? 'bg-[#F1F5F9] border-[#18181B] text-[#111827]' : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:bg-[#FAFAFA]'}">
+                      <i data-lucide="${dim.icon}" class="w-3.5 h-3.5 shrink-0 ${isChecked ? 'text-[#18181B]' : 'text-zinc-400'}"></i>
+                      <span class="text-xs font-medium leading-tight">${dim.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- B. DESAIN PEMBELAJARAN -->
+          <div class="${CARD_CLS} space-y-4">
+            <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">B. Desain Pembelajaran</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="${LABEL_CLS}">Topik Kontekstual & Tujuan Bermakna</label><textarea rows="2" oninput="updateField('modulAjar.tujuanKontekstual', this.value)" class="${INPUT_CLS}">${escapeHtml(m.tujuanKontekstual)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Lintas Disiplin Ilmu</label><textarea rows="2" oninput="updateField('modulAjar.lintasDisiplin', this.value)" class="${INPUT_CLS}">${escapeHtml(m.lintasDisiplin)}</textarea></div>
+              <div><label class="${LABEL_CLS}">1. Praktik Pedagogis</label><textarea rows="2" oninput="updateField('modulAjar.praktikPedagogis', this.value)" class="${INPUT_CLS}">${escapeHtml(m.praktikPedagogis)}</textarea></div>
+              <div><label class="${LABEL_CLS}">2. Kemitraan Pembelajaran</label><textarea rows="2" oninput="updateField('modulAjar.kemitraan', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kemitraan)}</textarea></div>
+              <div><label class="${LABEL_CLS}">3. Lingkungan Pembelajaran</label><textarea rows="2" oninput="updateField('modulAjar.lingkungan', this.value)" class="${INPUT_CLS}">${escapeHtml(m.lingkungan)}</textarea></div>
+              <div><label class="${LABEL_CLS}">4. Pemanfaatan Teknologi Digital</label><textarea rows="2" oninput="updateField('modulAjar.teknologiDigital', this.value)" class="${INPUT_CLS}">${escapeHtml(m.teknologiDigital)}</textarea></div>
+            </div>
+          </div>
+
+          <!-- C. PENGALAMAN BELAJAR -->
+          <div class="${CARD_CLS} space-y-5">
+            <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">C. Pengalaman Belajar (3 Fase Deep Learning)</h3>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label class="text-xs font-medium text-[#111827]">Kegiatan Pendahuluan</label>
+                <input type="text" value="${escapeHtml(m.menitAwal)}" oninput="updateField('modulAjar.menitAwal', this.value)" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
+              </div>
+              <textarea rows="3" oninput="updateField('modulAjar.kegiatanAwal', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanAwal)}</textarea>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] space-y-5">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-[#111827]">Fase 1 — Memahami</label>
+                  <input type="text" value="${escapeHtml(m.menitMemahami)}" oninput="updateField('modulAjar.menitMemahami', this.value)" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
+                </div>
+                ${renderPrinsipChips('intiMemahamiPrinsip', m.intiMemahamiPrinsip)}
+                <textarea rows="3" oninput="updateField('modulAjar.intiMemahami', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMemahami)}</textarea>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-[#111827]">Fase 2 — Mengaplikasi</label>
+                  <input type="text" value="${escapeHtml(m.menitMengaplikasi)}" oninput="updateField('modulAjar.menitMengaplikasi', this.value)" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
+                </div>
+                ${renderPrinsipChips('intiMengaplikasiPrinsip', m.intiMengaplikasiPrinsip)}
+                <textarea rows="3" oninput="updateField('modulAjar.intiMengaplikasi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMengaplikasi)}</textarea>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-[#111827]">Fase 3 — Merefleksi</label>
+                  <input type="text" value="${escapeHtml(m.menitMerefleksi)}" oninput="updateField('modulAjar.menitMerefleksi', this.value)" class="w-24 rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs text-center" />
+                </div>
+                ${renderPrinsipChips('intiMerefleksiPrinsip', m.intiMerefleksiPrinsip)}
+                <textarea rows="3" oninput="updateField('modulAjar.intiMerefleksi', this.value)" class="${INPUT_CLS}">${escapeHtml(m.intiMerefleksi)}</textarea>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label class="text-xs font-medium text-[#111827]">Kegiatan Penutup</label>
+                <input type="text" value="${escapeHtml(m.menitPenutup)}" oninput="updateField('modulAjar.menitPenutup', this.value)" class="w-24 rounded-md border border-[#E5E7EB] px-2 py-1 text-xs text-center" />
+              </div>
+              <textarea rows="2" oninput="updateField('modulAjar.kegiatanPenutup', this.value)" class="${INPUT_CLS}">${escapeHtml(m.kegiatanPenutup)}</textarea>
+            </div>
+          </div>
+
+          <!-- D. REFLEKSI -->
+          <div class="${CARD_CLS} space-y-4">
+            <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">D. Refleksi Guru & Murid</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="${LABEL_CLS}">Refleksi Guru</label><textarea rows="3" oninput="updateField('modulAjar.refleksiGuru', this.value)" class="${INPUT_CLS}">${escapeHtml(m.refleksiGuru)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Refleksi Murid</label><textarea rows="3" oninput="updateField('modulAjar.refleksiMurid', this.value)" class="${INPUT_CLS}">${escapeHtml(m.refleksiMurid)}</textarea></div>
+            </div>
+          </div>
+
+          <div class="flex justify-between">
+            <button onclick="setActiveTab('protaprosem')" class="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">Kembali</button>
+            <button onclick="setActiveTab('lkpd')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+              Lanjut: LKPD, Asesmen & Kokurikuler <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleDimensi(dimId) {
+      const m = getDraft().modulAjar;
+      if (!Array.isArray(m.dimensiProfil)) m.dimensiProfil = [];
+      m.dimensiProfil = m.dimensiProfil.includes(dimId) ? m.dimensiProfil.filter(x => x !== dimId) : [...m.dimensiProfil, dimId];
+      persistState(); renderActiveTab();
+    }
+    function togglePrinsip(field, prinsip) {
+      const m = getDraft().modulAjar;
+      if (!Array.isArray(m[field])) m[field] = [];
+      m[field] = m[field].includes(prinsip) ? m[field].filter(x => x !== prinsip) : [...m[field], prinsip];
+      persistState(); renderActiveTab();
+    }
+
+    // ---------------- TAB 5: LKPD, ASESMEN & KOKURIKULER ----------------
+    function renderTabLkpd() {
+      const d = getDraft();
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 ${CARD_CLS} py-4">
+            <p class="text-xs text-[#6B7280]">Susun <strong>LKPD</strong>, <strong>Asesmen</strong>, <strong>Rubrik Skor 1–4</strong>, serta <strong>Pengayaan, Remedial & Kokurikuler</strong>.</p>
+            <button onclick="aiGenerateTab('lkpd')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1E3A5F]"></i> Bantuan AI
+            </button>
+          </div>
+
+          <!-- LKPD -->
+          <div class="${CARD_CLS} space-y-4">
+            <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">A. Lembar Kerja Peserta Didik (LKPD)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="${LABEL_CLS}">Judul LKPD</label><input type="text" value="${escapeHtml(d.lkpd.judul)}" oninput="updateField('lkpd.judul', this.value)" class="${INPUT_CLS}" /></div>
+              <div><label class="${LABEL_CLS}">Tujuan LKPD</label><input type="text" value="${escapeHtml(d.lkpd.tujuan || '')}" oninput="updateField('lkpd.tujuan', this.value)" class="${INPUT_CLS}" /></div>
+              <div><label class="${LABEL_CLS}">Petunjuk Kerja</label><textarea rows="3" oninput="updateField('lkpd.petunjuk', this.value)" class="${INPUT_CLS}">${escapeHtml(d.lkpd.petunjuk)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Pertanyaan Pemantik</label><textarea rows="3" oninput="updateField('lkpd.pemantik', this.value)" class="${INPUT_CLS}">${escapeHtml(d.lkpd.pemantik)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Langkah Aktivitas</label><textarea rows="4" oninput="updateField('lkpd.langkahKegiatan', this.value)" class="${INPUT_CLS}">${escapeHtml(d.lkpd.langkahKegiatan)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Pertanyaan Refleksi Siswa</label><textarea rows="4" oninput="updateField('lkpd.pertanyaanRefleksi', this.value)" class="${INPUT_CLS}">${escapeHtml(d.lkpd.pertanyaanRefleksi)}</textarea></div>
+            </div>
+          </div>
+
+          <!-- ASESMEN -->
+          <div class="${CARD_CLS} space-y-4">
+            <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">B. Instrumen Asesmen</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div><label class="${LABEL_CLS}">Asesmen Awal (Diagnostik)</label><textarea rows="3" oninput="updateField('asesmen.awal', this.value)" class="${INPUT_CLS}">${escapeHtml(d.asesmen.awal)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Asesmen Formatif</label><textarea rows="3" oninput="updateField('asesmen.formatif', this.value)" class="${INPUT_CLS}">${escapeHtml(d.asesmen.formatif)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Asesmen Sumatif</label><textarea rows="3" oninput="updateField('asesmen.sumatif', this.value)" class="${INPUT_CLS}">${escapeHtml(d.asesmen.sumatif)}</textarea></div>
+            </div>
+          </div>
+
+          <!-- RUBRIK SKOR 1-4 -->
+          <div class="${CARD_CLS}">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-[#111827]">C. Rubrik Penilaian (Skor 1–4)</h3>
+              <button onclick="addRubrikRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Aspek
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs min-w-[740px]">
+                <thead>
+                  <tr class="bg-[#FAFAFA] border-y border-[#E5E7EB] text-[#6B7280]">
+                    <th class="p-2 w-44 font-medium">Aspek Penilaian</th>
+                    <th class="p-2 font-medium">Skor 1</th>
+                    <th class="p-2 font-medium">Skor 2</th>
+                    <th class="p-2 font-medium">Skor 3</th>
+                    <th class="p-2 font-medium">Skor 4</th>
+                    <th class="p-2 w-9"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E7EB]">
+                  ${d.rubrik.map((r, idx) => `
+                    <tr>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'kriteria', this.value)" class="${INPUT_CLS} p-1.5 text-xs font-medium">${escapeHtml(r.kriteria)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'skor1', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(r.skor1)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'skor2', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(r.skor2)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'skor3', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(r.skor3)}</textarea></td>
+                      <td class="p-1.5 align-top"><textarea rows="2" oninput="updateRubrik(${idx}, 'skor4', this.value)" class="${INPUT_CLS} p-1.5 text-xs">${escapeHtml(r.skor4)}</textarea></td>
+                      <td class="p-1.5 align-top text-center"><button onclick="deleteRubrik(${idx})" class="p-1 rounded hover:bg-rose-50 text-zinc-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PENGAYAAN, REMEDIAL & KOKURIKULER -->
+          <div class="${CARD_CLS} space-y-4">
+            <h3 class="text-sm font-semibold text-[#111827] pb-2.5 border-b border-[#E5E7EB]">D. Pengayaan, Remedial & Rencana Kokurikuler</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div><label class="${LABEL_CLS}">Program Pengayaan</label><textarea rows="3" oninput="updateField('tindakLanjut.pengayaan', this.value)" class="${INPUT_CLS}">${escapeHtml(d.tindakLanjut.pengayaan)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Program Remedial</label><textarea rows="3" oninput="updateField('tindakLanjut.remedial', this.value)" class="${INPUT_CLS}">${escapeHtml(d.tindakLanjut.remedial)}</textarea></div>
+              <div><label class="${LABEL_CLS}">Rencana Kokurikuler</label><textarea rows="3" oninput="updateField('tindakLanjut.kokurikuler', this.value)" class="${INPUT_CLS}">${escapeHtml(d.tindakLanjut.kokurikuler)}</textarea></div>
+            </div>
+          </div>
+
+          <div class="flex justify-between">
+            <button onclick="setActiveTab('modulajar')" class="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">Kembali</button>
+            <button onclick="setActiveTab('pratinjau')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+              Lanjut: Pratinjau A4 & Ekspor <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addRubrikRow() {
+      getDraft().rubrik.push({ id: 'r_' + Date.now(), kriteria: '', skor1: '', skor2: '', skor3: '', skor4: '' });
+      persistState(); renderActiveTab();
+    }
+    function updateRubrik(idx, f, v) { getDraft().rubrik[idx][f] = v; scheduleSave(); }
+    function deleteRubrik(idx) {
+      if (getDraft().rubrik.length <= 1) return;
+      getDraft().rubrik.splice(idx, 1); persistState(); renderActiveTab();
+    }
+
+    // ---------------- TAB 6: PRATINJAU A4 & EKSPOR ----------------
+    function renderTabPratinjau() {
+      const d = getDraft();
+      const f = d.exportFilter || { identitas: true, cptpatp: true, protaprosem: true, kktp: true, modulajar: true, lkpdAsesmen: true, kokurikuler: true };
+      const filterItems = [
+        { key: 'identitas', label: 'Identitas' },
+        { key: 'cptpatp', label: 'CP, TP & ATP' },
+        { key: 'protaprosem', label: 'Prota & Prosem' },
+        { key: 'kktp', label: 'KKTP' },
+        { key: 'modulajar', label: 'Modul Ajar DL' },
+        { key: 'lkpdAsesmen', label: 'LKPD, Asesmen & Rubrik' },
+        { key: 'kokurikuler', label: 'Pengayaan, Remedial & Kokurikuler' }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <div class="${CARD_CLS} space-y-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-semibold text-[#111827]">Pratinjau A4 & Ekspor Dokumen</h3>
+                <p class="text-xs text-[#6B7280] mt-0.5">Pilih bagian yang akan disertakan, lalu cetak ke PDF atau unduh Word (.doc).</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-medium transition">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak PDF (A4)
+                </button>
+                <button onclick="exportWord()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1E3A5F] hover:opacity-90 text-white text-xs font-medium transition">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Unduh Word (.doc)
+                </button>
+                <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-zinc-50 text-[#111827] text-xs font-medium transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup JSON
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-[#E5E7EB]">
+              ${filterItems.map(item => `
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs cursor-pointer transition ${f[item.key] ? 'bg-[#F1F5F9] border-zinc-400 text-[#111827] font-medium' : 'bg-white border-[#E5E7EB] text-[#6B7280]'}">
+                  <input type="checkbox" ${f[item.key] ? 'checked' : ''} onchange="toggleExportFilter('${item.key}', this.checked)" class="rounded border-zinc-300 text-[#18181B] focus:ring-0" />
+                  ${item.label}
+                </label>
+              `).join('')}
+    function buildKopSuratHTML(d) {
+      const id = d.identitas;
+      const kopCfg = getKopConfig();
+      const customKop = getCustomKopImage();
+
+      if (kopCfg.mode === 'image' && customKop) {
+        return `
+          <div style="text-align:center; margin-bottom:${kopCfg.showDivider ? '6px' : '14px'};">
+            <img src="${customKop}" alt="Kop Surat ${escapeHtml(id.namaSekolah)}" style="width:${kopCfg.scale}%; max-width:100%; height:auto; display:inline-block;" />
+          </div>
+          ${kopCfg.showDivider ? '<div class="kop-border"></div><div class="kop-border-thin"></div>' : ''}
+        `;
+      }
+
+      const logoSrc = getLogoImgSrc();
+      return `
+        <div class="kop-border">
+          <table style="width:100%; border:none; border-collapse:collapse;">
+            <tr>
+              <td style="width:74px; vertical-align:middle; text-align:center; border:none; padding-right:10px;">
+                <img src="${logoSrc}" alt="Logo SMP Negeri 2 Sanggau" style="width:66px; height:66px; object-fit:contain;" />
+              </td>
+              <td style="vertical-align:middle; text-align:center; border:none;">
+                <div style="font-size:12pt; font-weight:bold; text-transform:uppercase;">${escapeHtml(id.pemda || 'PEMERINTAH KABUPATEN SANGGAU')}</div>
+                <div style="font-size:12pt; font-weight:bold; text-transform:uppercase;">${escapeHtml(id.dinas || 'DINAS PENDIDIKAN DAN KEBUDAYAAN')}</div>
+                <div style="font-size:15pt; font-weight:bold; text-transform:uppercase; margin:2px 0;">${escapeHtml(id.namaSekolah || 'SMP NEGERI 2 SANGGAU')}</div>
+                <div style="font-size:10pt;">NPSN: ${escapeHtml(id.npsn || '-')} • ${escapeHtml(id.alamatSekolah || 'Kab. Sanggau, Kalimantan Barat')}</div>
+              </td>
+              <td style="width:36px; border:none;"></td>
+            </tr>
+          </table>
+        </div>
+        <div class="kop-border-thin"></div>
+      `;
+    }
+
+    function buildOfficialDocumentHTML(d, f) {
+      const id = d.identitas;
+      const m = d.modulAjar;
+      const formatDate = (iso) => {
+        if (!iso) return '........................';
+        return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      };
+      const nl2br = (str) => escapeHtml(str || '-').replace(/\n/g, '<br/>');
+      const selectedDimensiLabels = (m.dimensiProfil || []).map(did => DIMENSI_PROFIL_LULUSAN.find(x => x.id === did)?.label).filter(Boolean).join(', ');
+      const months = id.semester === 'Ganjil' ? ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'] : ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+
+      let html = `
+        ${buildKopSuratHTML(d)}
+
+        <div style="text-align:center; margin-bottom:16px;">
+          <div style="font-size:13pt; font-weight:bold; text-transform:uppercase;">PERANGKAT PEMBELAJARAN KURIKULUM MERDEKA</div>
+          <div style="font-size:11.5pt; font-weight:bold;">PENDEKATAN PEMBELAJARAN MENDALAM (DEEP LEARNING) — JENJANG SMP (FASE D)</div>
+          <div style="font-size:10.5pt;">Tahun Ajaran ${escapeHtml(id.tahunAjaran)} • Semester ${escapeHtml(id.semester)}</div>
+        </div>
+      `;
+
+      if (f.identitas) {
+        html += `
+          <div class="doc-section-title">I. IDENTITAS PEMBELAJARAN</div>
+          <table class="doc-table">
+            <tr><td style="width:28%;"><strong>Satuan Pendidikan</strong></td><td>${escapeHtml(id.namaSekolah)}</td></tr>
+            <tr><td><strong>Mata Pelajaran</strong></td><td>${escapeHtml(id.mapel)}</td></tr>
+            <tr><td><strong>Kelas / Fase</strong></td><td>Kelas ${escapeHtml(id.kelas)} / Fase D</td></tr>
+            <tr><td><strong>Semester / Tahun Ajaran</strong></td><td>${escapeHtml(id.semester)} / ${escapeHtml(id.tahunAjaran)}</td></tr>
+            <tr><td><strong>Topik / Materi Pokok</strong></td><td><strong>${escapeHtml(id.topik || '-')}</strong></td></tr>
+            <tr><td><strong>Alokasi Waktu</strong></td><td>${escapeHtml(id.alokasiWaktu)}</td></tr>
+            <tr><td><strong>Guru Mata Pelajaran</strong></td><td>${escapeHtml(id.namaGuru || '-')} (NIP. ${escapeHtml(id.nipGuru || '-')})</td></tr>
+          </table>
+        `;
+      }
+
+      if (f.cptpatp) {
+        html += `
+          <div class="doc-section-title">II. CAPAIAN PEMBELAJARAN (CP), TP & ATP</div>
+          <p style="margin-bottom:6px;"><strong>Elemen CP:</strong> ${escapeHtml(d.elemenCp || '-')}</p>
+          <p style="text-align:justify; margin-bottom:10px;"><strong>Capaian Pembelajaran (Fase D):</strong><br/>${nl2br(d.cp)}</p>
+          <table class="doc-table">
+            <thead><tr><th style="width:10%;">Kode</th><th>Rumusan Tujuan Pembelajaran (TP)</th><th style="width:22%;">Materi Pokok</th><th style="width:8%; text-align:center;">JP</th><th style="width:12%;">Semester</th></tr></thead>
+            <tbody>${d.tpList.map(tp => `<tr><td>${escapeHtml(tp.kode)}</td><td>${escapeHtml(tp.rumusan)}</td><td>${escapeHtml(tp.materi)}</td><td style="text-align:center;">${tp.jp}</td><td>${escapeHtml(tp.semester)}</td></tr>`).join('')}</tbody>
+          </table>
+        `;
+      }
+
+      if (f.protaprosem) {
+        html += `
+          <div class="doc-section-title">III. PROGRAM TAHUNAN (PROTA) & PROGRAM SEMESTER (PROSEM)</div>
+          <table class="doc-table" style="font-size:9.5pt;">
+            <thead>
+              <tr><th rowspan="2" style="width:28%;">TP / Materi</th><th rowspan="2" style="width:6%; text-align:center;">JP</th>${months.map(mo => `<th colspan="4" style="text-align:center;">${mo}</th>`).join('')}</tr>
+              <tr>${months.map(() => [1,2,3,4].map(w => `<th style="text-align:center; padding:2px;">${w}</th>`).join('')).join('')}</tr>
+            </thead>
+            <tbody>
+              ${d.tpList.map(tp => `<tr><td><strong>${escapeHtml(tp.kode)}</strong> - ${escapeHtml(tp.materi)}</td><td style="text-align:center;">${tp.jp}</td>${months.map(mo => [1,2,3,4].map(w => `<td style="text-align:center; padding:2px; font-weight:bold;">${d.prosem?.[tp.id]?.[`${mo}-${w}`] ? '✓' : ''}</td>`).join('')).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      if (f.kktp) {
+        html += `
+          <div class="doc-section-title">IV. KRITERIA KETERCAPAIAN TUJUAN PEMBELAJARAN (KKTP)</div>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Aspek / Kriteria</th>
+                <th>Belum Berkembang (${escapeHtml(d.kktp.intervals.baruBerkembang)})</th>
+                <th>Mulai Berkembang (${escapeHtml(d.kktp.intervals.layak)})</th>
+                <th>Berkembang Sesuai Harapan (${escapeHtml(d.kktp.intervals.cakap)})</th>
+                <th>Sangat Berkembang (${escapeHtml(d.kktp.intervals.mahir)})</th>
+              </tr>
+            </thead>
+            <tbody>${d.kktp.kriteria.map(k => `<tr><td><strong>${escapeHtml(k.aspek)}</strong></td><td>${escapeHtml(k.baruBerkembang)}</td><td>${escapeHtml(k.layak)}</td><td>${escapeHtml(k.cakap)}</td><td>${escapeHtml(k.mahir)}</td></tr>`).join('')}</tbody>
+          </table>
+        `;
+      }
+
+      if (f.modulajar) {
+        html += `
+          <div class="doc-section-title page-break">V. MODUL AJAR PEMBELAJARAN MENDALAM (DEEP LEARNING)</div>
+          <div class="doc-subsection-title">A. Identifikasi</div>
+          <table class="doc-table">
+            <tr><td style="width:28%;"><strong>Kesiapan Murid</strong></td><td>${nl2br(m.kesiapanMurid)}</td></tr>
+            <tr><td><strong>Karakteristik Materi</strong></td><td>${nl2br(m.karakteristikMateri)}</td></tr>
+            <tr><td><strong>8 Dimensi Profil Lulusan</strong></td><td>${escapeHtml(selectedDimensiLabels || '-')}</td></tr>
+          </table>
+          <div class="doc-subsection-title">B. Desain Pembelajaran</div>
+          <table class="doc-table">
+            <tr><td style="width:28%;"><strong>Topik Kontekstual</strong></td><td>${nl2br(m.tujuanKontekstual)}</td></tr>
+            <tr><td><strong>Lintas Disiplin Ilmu</strong></td><td>${nl2br(m.lintasDisiplin)}</td></tr>
+            <tr><td><strong>Praktik Pedagogis</strong></td><td>${nl2br(m.praktikPedagogis)}</td></tr>
+            <tr><td><strong>Kemitraan Pembelajaran</strong></td><td>${nl2br(m.kemitraan)}</td></tr>
+            <tr><td><strong>Lingkungan Pembelajaran</strong></td><td>${nl2br(m.lingkungan)}</td></tr>
+            <tr><td><strong>Teknologi Digital</strong></td><td>${nl2br(m.teknologiDigital)}</td></tr>
+          </table>
+          <div class="doc-subsection-title">C. Pengalaman Belajar</div>
+          <table class="doc-table">
+            <tr><td style="width:28%;"><strong>Pendahuluan</strong><br/><em>(${escapeHtml(m.menitAwal)})</em></td><td>${nl2br(m.kegiatanAwal)}</td></tr>
+            <tr><td><strong>Fase 1: Memahami</strong><br/><em>(${escapeHtml(m.menitMemahami)})</em><br/><span style="font-size:9pt;">${escapeHtml((m.intiMemahamiPrinsip || []).join(', '))}</span></td><td>${nl2br(m.intiMemahami)}</td></tr>
+            <tr><td><strong>Fase 2: Mengaplikasi</strong><br/><em>(${escapeHtml(m.menitMengaplikasi)})</em><br/><span style="font-size:9pt;">${escapeHtml((m.intiMengaplikasiPrinsip || []).join(', '))}</span></td><td>${nl2br(m.intiMengaplikasi)}</td></tr>
+            <tr><td><strong>Fase 3: Merefleksi</strong><br/><em>(${escapeHtml(m.menitMerefleksi)})</em><br/><span style="font-size:9pt;">${escapeHtml((m.intiMerefleksiPrinsip || []).join(', '))}</span></td><td>${nl2br(m.intiMerefleksi)}</td></tr>
+            <tr><td><strong>Penutup</strong><br/><em>(${escapeHtml(m.menitPenutup)})</em></td><td>${nl2br(m.kegiatanPenutup)}</td></tr>
+          </table>
+          <div class="doc-subsection-title">D. Refleksi</div>
+          <table class="doc-table">
+            <tr><td style="width:28%;"><strong>Refleksi Guru</strong></td><td>${nl2br(m.refleksiGuru)}</td></tr>
+            <tr><td><strong>Refleksi Murid</strong></td><td>${nl2br(m.refleksiMurid)}</td></tr>
+          </table>
+        `;
+      }
+
+      if (f.lkpdAsesmen) {
+        html += `
+          <div class="doc-section-title page-break">VI. LKPD, ASESMEN & RUBRIK PENILAIAN</div>
+          <div class="doc-subsection-title">A. Instrumen Asesmen</div>
+          <table class="doc-table">
+            <tr><td style="width:28%;"><strong>Asesmen Awal (Diagnostik)</strong></td><td>${nl2br(d.asesmen.awal)}</td></tr>
+            <tr><td><strong>Asesmen Formatif</strong></td><td>${nl2br(d.asesmen.formatif)}</td></tr>
+            <tr><td><strong>Asesmen Sumatif</strong></td><td>${nl2br(d.asesmen.sumatif)}</td></tr>
+          </table>
+          <div class="doc-subsection-title">B. Rubrik Penilaian (Skor 1–4)</div>
+          <table class="doc-table">
+            <thead><tr><th style="width:20%;">Aspek</th><th>Skor 1</th><th>Skor 2</th><th>Skor 3</th><th>Skor 4</th></tr></thead>
+            <tbody>${d.rubrik.map(r => `<tr><td><strong>${escapeHtml(r.kriteria)}</strong></td><td>${escapeHtml(r.skor1)}</td><td>${escapeHtml(r.skor2)}</td><td>${escapeHtml(r.skor3)}</td><td>${escapeHtml(r.skor4)}</td></tr>`).join('')}</tbody>
+          </table>
+          <div class="doc-subsection-title">C. Lembar Kerja Peserta Didik (LKPD)</div>
+          <div style="border:1px solid #000; padding:12px; margin-bottom:14px;">
+            <div style="text-align:center; font-weight:bold; font-size:12pt; margin-bottom:6px;">${escapeHtml(d.lkpd.judul || 'LEMBAR KERJA PESERTA DIDIK')}</div>
+            <div style="font-size:10.5pt; margin-bottom:8px;"><strong>Nama / Kelompok:</strong> .................................................... &nbsp;&nbsp; <strong>Kelas:</strong> ${escapeHtml(id.kelas)}</div>
+            ${d.lkpd.tujuan ? `<p><strong>Tujuan:</strong> ${escapeHtml(d.lkpd.tujuan)}</p>` : ''}
+            <p style="margin-top:6px;"><strong>Petunjuk Kerja:</strong><br/>${nl2br(d.lkpd.petunjuk)}</p>
+            <p style="margin-top:6px;"><strong>Pemantik Kontekstual:</strong><br/>${nl2br(d.lkpd.pemantik)}</p>
+            <p style="margin-top:6px;"><strong>Langkah Aktivitas:</strong><br/>${nl2br(d.lkpd.langkahKegiatan)}</p>
+            <p style="margin-top:6px;"><strong>Pertanyaan Refleksi:</strong><br/>${nl2br(d.lkpd.pertanyaanRefleksi)}</p>
+          </div>
+        `;
+      }
+
+      if (f.kokurikuler) {
+        html += `
+          <div class="doc-section-title">VII. PENGAYAAN, REMEDIAL & RENCANA KOKURIKULER</div>
+          <table class="doc-table">
+            <tr><td style="width:28%;"><strong>Pengayaan</strong></td><td>${nl2br(d.tindakLanjut.pengayaan)}</td></tr>
+            <tr><td><strong>Remedial</strong></td><td>${nl2br(d.tindakLanjut.remedial)}</td></tr>
+            <tr><td><strong>Rencana Kokurikuler</strong></td><td>${nl2br(d.tindakLanjut.kokurikuler)}</td></tr>
+          </table>
+        `;
+      }
+
+      html += `
+        <div class="avoid-break" style="margin-top:28px; width:100%;">
+          <table style="width:100%; border:none; border-collapse:collapse;">
+            <tr>
+              <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                <div>Mengetahui,</div>
+                <div>Kepala ${escapeHtml(id.namaSekolah)}</div>
+                <div style="height:64px;"></div>
+                <div style="font-weight:bold; text-decoration:underline;">${escapeHtml(id.namaKepsek || '........................................')}</div>
+                <div>NIP. ${escapeHtml(id.nipKepsek || '....................................')}</div>
+              </td>
+              <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                <div>${escapeHtml(id.kabKota || 'Kabupaten Sanggau')}, ${formatDate(id.tanggalDokumen)}</div>
+                <div>Guru Mata Pelajaran</div>
+                <div style="height:64px;"></div>
+                <div style="font-weight:bold; text-decoration:underline;">${escapeHtml(id.namaGuru || '........................................')}</div>
+                <div>NIP. ${escapeHtml(id.nipGuru || '....................................')}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+      return html;
+    }
+
+    function exportWord() {
+      const d = getDraft();
+      const docContent = document.getElementById('official-document')?.innerHTML;
+      if (!docContent) return;
+      const wordHTML = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Perangkat Pembelajaran ${escapeHtml(d.identitas.mapel)}</title>
+          <style>
+            body { font-family: 'Times New Roman', Times, serif; font-size: 11.5pt; line-height: 1.4; color: #000; }
+            .kop-border { border-bottom: 3px solid #000; padding-bottom: 6px; margin-bottom: 2px; }
+            .kop-border-thin { border-bottom: 1px solid #000; margin-bottom: 14px; }
+            .doc-section-title { font-size: 12pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; margin-top: 16px; margin-bottom: 8px; }
+            .doc-subsection-title { font-size: 11.5pt; font-weight: bold; margin-top: 10px; margin-bottom: 4px; }
+            .doc-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.5pt; }
+            .doc-table th, .doc-table td { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
+            .doc-table th { background-color: #f3f4f6; font-weight: bold; }
+          </style>
+        </head><body>${docContent}</body></html>
+      `;
+      const blob = new Blob(['\ufeff', wordHTML], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SiPendi_SMPN2Sanggau_${(d.identitas.mapel || 'SMP').replace(/[^a-zA-Z0-9]/g, '_')}_Kls${d.identitas.kelas}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Dokumen Word (.doc) diunduh.');
+    }
+
+    // =========================================================================
+    // 8. UTILITIES & INIT
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
